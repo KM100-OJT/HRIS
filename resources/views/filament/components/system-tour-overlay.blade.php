@@ -206,14 +206,17 @@
                 const el = step.selector ? document.querySelector(step.selector) : null;
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
-                const cardW = Math.min(440, vw - 24);
+                const cardEl = this.$refs.card;
+                const cardW = Math.min(430, vw - 24);
+                const cardH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
 
-                if (el && el.offsetParent !== null) {
+                if (el) {
                     const rect = el.getBoundingClientRect();
-                    const pad = 6;
+                    const isVisible = rect.width > 0 && rect.height > 0;
                     const isHuge = rect.height > vh * 0.72 && rect.width > vw * 0.55;
 
-                    if (!isHuge) {
+                    if (isVisible && !isHuge) {
+                        const pad = 6;
                         this.spotlightRect = {
                             top: Math.max(4, rect.top - pad),
                             left: Math.max(4, rect.left - pad),
@@ -222,23 +225,19 @@
                         };
 
                         let top = rect.bottom + 14;
-                        if (top + 320 > vh) {
-                            top = Math.max(16, rect.top - 320);
+                        if (top + cardH > vh - 16) {
+                            const above = rect.top - cardH - 14;
+                            top = above >= 16 ? above : Math.max(16, vh - cardH - 16);
                         }
-                        if (top + 300 > vh) {
-                            top = Math.max(16, vh - 330);
-                        }
-                        let left = Math.min(Math.max(12, rect.left), vw - cardW - 12);
+                        const left = Math.max(12, Math.min(rect.left, vw - cardW - 12));
                         this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
                         return;
                     }
                 }
 
-                // Fallback or full-page module highlight: soft corner/bottom-right floating card so the screen stays visible
+                // Fallback or full-page module highlight: anchor cleanly to bottom-right inside viewport
                 this.spotlightRect = null;
-                const top = Math.max(16, vh - 350);
-                const left = Math.max(12, vw - cardW - 24);
-                this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
+                this.popoverStyle = `bottom: 20px; right: 20px; width: ${cardW}px;`;
             }
         }"
         x-show="open"
@@ -266,7 +265,8 @@
 
         {{-- Floating Tour Popover Card --}}
         <div
-            class="fixed z-10 rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-200 dark:border-white/15 dark:bg-gray-900"
+            x-ref="card"
+            class="fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-200 dark:border-white/15 dark:bg-gray-900"
             :style="popoverStyle"
         >
             {{-- Top Row --}}
@@ -297,7 +297,7 @@
                x-text="current.cue"></p>
 
             {{-- Spoken Script --}}
-            <div class="mt-3 max-h-40 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
+            <div class="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
                 <span x-text="`&quot;${current.script}&quot;`"></span>
             </div>
 
