@@ -21,7 +21,7 @@ class SystemWalkthroughTest extends TestCase
         }
     }
 
-    public function test_owner_and_hr_admin_can_access_system_walkthrough_page(): void
+    public function test_owner_and_hr_admin_see_interactive_system_tour_on_admin_panel(): void
     {
         $owner = User::factory()->create();
         $owner->assignRole(RoleName::Owner->value);
@@ -30,25 +30,27 @@ class SystemWalkthroughTest extends TestCase
         $hr->assignRole(RoleName::HrAdmin->value);
 
         $this->actingAs($owner)
-            ->get('/admin/system-walkthrough')
+            ->get('/admin')
             ->assertOk()
-            ->assertSee('System Presentation Walkthrough')
-            ->assertSee('Opening &amp; Multi-Company Overview', false)
-            ->assertSee('Employee Portal &amp; Closing', false);
+            ->assertSee('System Tour')
+            ->assertSee('km100-system-tour')
+            ->assertSee('Multi-Company Overview');
 
         $this->actingAs($hr)
-            ->get('/admin/system-walkthrough')
+            ->get('/admin')
             ->assertOk()
-            ->assertSee('System Presentation Walkthrough');
+            ->assertSee('System Tour')
+            ->assertSee('km100-system-tour');
     }
 
-    public function test_employee_cannot_access_system_walkthrough_page(): void
+    public function test_employee_does_not_see_admin_system_tour(): void
     {
         $employee = User::factory()->create();
         $employee->assignRole(RoleName::Employee->value);
 
         $this->actingAs($employee)
-            ->get('/admin/system-walkthrough')
-            ->assertForbidden();
+            ->get('/portal')
+            ->assertOk()
+            ->assertDontSee('km100-system-tour');
     }
 }
