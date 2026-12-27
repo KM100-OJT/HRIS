@@ -12,7 +12,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-sidebar-header',
             'cue' => 'Start here on the Dashboard. Mention the 4 companies: STC, Knoah Mari, Red Goose, and PETC.',
-            'script' => 'Good morning everyone. Today, we will present our Multi-Company HRIS built for STC, Knoah Mari, Red Goose, and PETC. Instead of managing separate spreadsheets or separate systems matag kompanya, usa na lang ka platform ang gamit sa Owner ug HR para sa employee records, attendance, leave, ug payroll—ug live hosted na ni siya online.',
+            'script' => 'Good morning, everyone. Today, we will present our Multi-Company HRIS built for STC, Knoah Mari, Red Goose, and PETC. Instead of managing separate spreadsheets or separate systems for each company, the Owner and HR team can now use a single centralized platform for employee records, attendance, leave, and payroll—and it is already live and hosted online.',
         ],
         [
             'number' => 2,
@@ -22,7 +22,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
             'cue' => 'Point to the User Profile menu. Explain Owner (full access), HR Admin (operations only), and Employee (portal).',
-            'script' => 'Diri sa login page, we use one unified login. The system automatically detects who is signing in. If Owner or Super Admin ang mo-login, they have full access to all 4 companies and system settings. If HR Admin, they can manage employees, attendance, and payroll, pero dili siya makahilabot sa system settings ug Owner accounts. And if regular Employee, automatic sila i-route sa ilang Employee Self-Service Portal.',
+            'script' => 'On the login page, we use one unified login for everyone. The system automatically detects who is signing in. If the Owner or Super Admin logs in, they have full access across all four companies and system settings. If an HR Admin logs in, they can manage employees, attendance, and payroll, but they cannot touch system settings or Owner accounts. Regular employees are automatically routed to their Employee Self-Service Portal.',
         ],
         [
             'number' => 3,
@@ -32,7 +32,7 @@
             'url' => url('/admin'),
             'selector' => '#km100-entity-switcher',
             'cue' => 'Click the Company Switcher dropdown here to switch between All Operating Businesses and Red Goose / STC.',
-            'script' => 'Pag-sulod nato sa Dashboard, makita dayon nato ang real-time overview—total active employees, attendance today, pending leave requests, ug payroll status. Sa top right, naa ta\'y Company Switcher—if we select All Operating Businesses, makita ang tibuok group; if we pick Red Goose or STC, automatic ma-filter ang tanang data ug theme color para ana lang nga company.',
+            'script' => 'Once inside the Dashboard, we immediately see a real-time overview—total active employees, attendance today, pending leave requests, and payroll status. In the top-right corner, we have the Company Switcher. Selecting All Operating Businesses shows the entire group, while choosing Red Goose or STC automatically filters all records and updates the theme color for that specific company.',
         ],
         [
             'number' => 4,
@@ -42,7 +42,7 @@
             'url' => url('/admin/employees'),
             'selector' => '.fi-main',
             'cue' => 'Click Edit or View on an employee to show the 7 clean horizontal tabs.',
-            'script' => 'Under Core HR -> Employees, makita nato ang complete 201 files. When creating or editing an employee, naka-organize na siya into 7 clean tabs—Personal Info, Employment, Government IDs, Contacts, Background, Documents, ug Portal Access—so dili libog gamiton.',
+            'script' => 'Under Core HR and Employees, we have the complete 201 employee files. When creating or editing an employee, all fields are organized into 7 clean horizontal tabs—Personal Info, Employment, Government IDs, Contacts, Background, Documents, and Portal Access—making it fast and intuitive for HR to maintain.',
         ],
         [
             'number' => 5,
@@ -52,7 +52,7 @@
             'url' => url('/admin/issued-ids'),
             'selector' => '.fi-main',
             'cue' => 'Point to an issued CR80 ID card, Print PDF button, and Revoke action.',
-            'script' => 'Diri sad sa Core HR -> Issued IDs, HR can generate official CR80 ID Cards with QR codes. Pwede i-print as PDF, ug kung mawala ang ID or mo-resign ang employee, i-click lang ang Revoke so dili na siya mo-valid pag i-scan.',
+            'script' => 'Here under Core HR and Issued IDs, HR can generate official CR80 ID cards with unique QR codes. Cards can be printed as a PDF, and if an employee loses their ID or resigns, HR simply clicks Revoke so the QR code immediately becomes invalid when scanned.',
         ],
         [
             'number' => 6,
@@ -62,7 +62,7 @@
             'url' => url('/admin/attendance'),
             'selector' => '.fi-main',
             'cue' => 'Show the QR scanner and Daily Time Records (DTR) table with automatic late/undertime/OT.',
-            'script' => 'Next, under Work Schedule on an employee\'s profile, HR can assign a base shift or schedule shifts in advance using the interactive calendar—pwede sad mag-create og custom shift directly. For daily tracking, under Time & Leave -> Attendance, employees simply scan their QR ID using a scanner or webcam. Automatic na ma-compute ang time-in, time-out, late minutes, undertime, ug overtime sa ilang Daily Time Records (DTR).',
+            'script' => 'Next, under Work Schedule on an employee\'s profile, HR can assign a base shift or schedule shifts in advance using the interactive calendar—and even create custom shifts directly. For daily tracking under Time and Leave, employees simply scan their QR ID using a scanner or webcam, and the system automatically computes time-in, time-out, late minutes, undertime, and overtime in their Daily Time Records.',
         ],
         [
             'number' => 7,
@@ -72,7 +72,7 @@
             'url' => url('/admin/leave-requests'),
             'selector' => '.fi-main',
             'cue' => 'Highlight Leave Requests approval and explain Paid Leave vs Unpaid Leave deduction.',
-            'script' => 'For Leave Requests, each leave type has a Paid Leave setting. Kung paid leave, mag-check siya og Leave Credits; kung unpaid leave, automatic siya ma-deduct sa payroll.',
+            'script' => 'For Leave Requests, each leave type has a Paid Leave configuration. If it is a paid leave, the system checks and deducts from the employee\'s Leave Credits; if it is an unpaid leave, it is automatically deducted during payroll computation.',
         ],
         [
             'number' => 8,
@@ -82,7 +82,7 @@
             'url' => url('/admin/payroll-runs'),
             'selector' => '.fi-main',
             'cue' => 'Show a Payroll Run cutoff, SSS/PhilHealth/Pag-IBIG/BIR Tax deductions, and Payslip PDF.',
-            'script' => 'Then under Payroll & Compensation -> Payroll Runs, HR just selects the cutoff period, and the system automatically computes basic pay, absences, overtime, loans, and statutory deductions—SSS, PhilHealth, Pag-IBIG, ug BIR Withholding Tax—ready for payslip PDF download and bank export.',
+            'script' => 'Under Payroll and Compensation, HR simply selects the cutoff period to generate a Payroll Run. The system automatically computes basic pay, absences, overtime, loans, and Philippine statutory deductions—SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax—ready for payslip PDF downloads and bank export.',
         ],
         [
             'number' => 9,
@@ -92,7 +92,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
             'cue' => 'Open the User Menu -> Employee Portal (or /portal) to show Digital ID, DTR, and Payslips, then close.',
-            'script' => 'Lastly, sa Employee Portal, employees can log in to view their own Digital ID, DTR logs, Leave balances, Payslips, ug Performance ranking—dili na sila magsigeg pangutana sa HR for copies. In summary, this HRIS centralizes four companies into one secure, fast, and easy-to-use system. Mao to ang among system—open na mi for questions. Daghang salamat!',
+            'script' => 'Lastly, in the Employee Portal, employees can log in anytime to view their own Digital ID, DTR logs, leave balances, payslips, and performance evaluations—reducing repetitive requests to HR. In summary, this HRIS centralizes four companies into one secure, fast, and easy-to-use platform. Thank you very much, and we are now open for your questions.',
         ],
     ];
 @endphp
@@ -276,7 +276,7 @@
                           x-text="`Step ${stepIndex + 1} / ${steps.length}`"></span>
                     <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300"
                           x-text="current.duration"></span>
-                    <span class="text-[11px] font-semibold text-primary-600 dark:text-primary-400">70% EN / 30% CEB</span>
+                    <span class="text-[11px] font-semibold text-primary-600 dark:text-primary-400">Presentation Script</span>
                 </div>
 
                 <button
