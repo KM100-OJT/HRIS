@@ -12,7 +12,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-sidebar-header',
             'cue' => 'Start here on the Dashboard. Mention the 4 companies: STC, Knoah Mari, Red Goose, and PETC.',
-            'script' => 'Good morning, everyone. Today, we will present our Multi-Company HRIS built for STC, Knoah Mari, Red Goose, and PETC. Instead of managing separate spreadsheets or separate systems for each company, the Owner and HR team can now use a single centralized platform for employee records, attendance, leave, and payroll—and it is already live and hosted online.',
+            'script' => 'Good morning, everyone. Today, I will present my Multi-Company HRIS built for STC, Knoah Mari, Red Goose, and PETC. Instead of managing separate spreadsheets or separate systems for each company, the Owner and HR team can now use a single centralized platform for employee records, attendance, leave, and payroll—and it is already live and hosted online.',
         ],
         [
             'number' => 2,
@@ -22,7 +22,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
             'cue' => 'Point to the User Profile menu. Explain Owner (full access), HR Admin (operations only), and Employee (portal).',
-            'script' => 'On the login page, we use one unified login for everyone. The system automatically detects who is signing in. If the Owner or Super Admin logs in, they have full access across all four companies and system settings. If an HR Admin logs in, they can manage employees, attendance, and payroll, but they cannot touch system settings or Owner accounts. Regular employees are automatically routed to their Employee Self-Service Portal.',
+            'script' => 'On the login page, I implemented one unified login for everyone. The system automatically detects who is signing in. If the Owner or Super Admin logs in, they have full access across all four companies and system settings. If an HR Admin logs in, they can manage employees, attendance, and payroll, but they cannot touch system settings or Owner accounts. Regular employees are automatically routed to their Employee Self-Service Portal.',
         ],
         [
             'number' => 3,
@@ -32,7 +32,7 @@
             'url' => url('/admin'),
             'selector' => '#km100-entity-switcher',
             'cue' => 'Click the Company Switcher dropdown here to switch between All Operating Businesses and Red Goose / STC.',
-            'script' => 'Once inside the Dashboard, we immediately see a real-time overview—total active employees, attendance today, pending leave requests, and payroll status. In the top-right corner, we have the Company Switcher. Selecting All Operating Businesses shows the entire group, while choosing Red Goose or STC automatically filters all records and updates the theme color for that specific company.',
+            'script' => 'Once inside the Dashboard, you immediately see a real-time overview—total active employees, attendance today, pending leave requests, and payroll status. In the top-right corner, I added the Company Switcher. Selecting All Operating Businesses shows the entire group, while choosing Red Goose or STC automatically filters all records and updates the theme color for that specific company.',
         ],
         [
             'number' => 4,
@@ -42,7 +42,7 @@
             'url' => url('/admin/employees'),
             'selector' => '.fi-main',
             'cue' => 'Click Edit or View on an employee to show the 7 clean horizontal tabs.',
-            'script' => 'Under Core HR and Employees, we have the complete 201 employee files. When creating or editing an employee, all fields are organized into 7 clean horizontal tabs—Personal Info, Employment, Government IDs, Contacts, Background, Documents, and Portal Access—making it fast and intuitive for HR to maintain.',
+            'script' => 'Under Core HR and Employees, I built the complete 201 employee files. When creating or editing an employee, all fields are organized into 7 clean horizontal tabs—Personal Info, Employment, Government IDs, Contacts, Background, Documents, and Portal Access—making it fast and intuitive for HR to maintain.',
         ],
         [
             'number' => 5,
@@ -92,7 +92,7 @@
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
             'cue' => 'Open the User Menu -> Employee Portal (or /portal) to show Digital ID, DTR, and Payslips, then close.',
-            'script' => 'Lastly, in the Employee Portal, employees can log in anytime to view their own Digital ID, DTR logs, leave balances, payslips, and performance evaluations—reducing repetitive requests to HR. In summary, this HRIS centralizes four companies into one secure, fast, and easy-to-use platform. Thank you very much, and we are now open for your questions.',
+            'script' => 'Lastly, in the Employee Portal, employees can log in anytime to view their own Digital ID, DTR logs, leave balances, payslips, and performance evaluations—reducing repetitive requests to HR. In summary, this HRIS centralizes four companies into one secure, fast, and easy-to-use platform. Thank you very much, and I am now open for your questions.',
         ],
     ];
 @endphp
