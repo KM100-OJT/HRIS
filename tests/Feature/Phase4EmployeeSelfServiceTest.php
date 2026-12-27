@@ -153,11 +153,13 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         $leaveType = LeaveType::withoutGlobalScopes()->where('code', 'VL')->first()
             ?? LeaveType::withoutGlobalScopes()->firstOrFail();
 
+        $startDate = now()->addDays(5);
+
         LeaveCredit::withoutGlobalScopes()->updateOrCreate(
             [
                 'employee_id' => $this->employee->id,
                 'leave_type_id' => $leaveType->id,
-                'year' => (int) now()->year,
+                'year' => (int) $startDate->year,
             ],
             [
                 'allocated_days' => 15,
@@ -191,11 +193,13 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         $leaveType = LeaveType::withoutGlobalScopes()->where('code', 'VL')->first()
             ?? LeaveType::withoutGlobalScopes()->firstOrFail();
 
+        $startDate = now()->addDays(5);
+
         LeaveCredit::withoutGlobalScopes()->updateOrCreate(
             [
                 'employee_id' => $this->employee->id,
                 'leave_type_id' => $leaveType->id,
-                'year' => (int) now()->year,
+                'year' => (int) $startDate->year,
             ],
             [
                 'allocated_days' => 1,
