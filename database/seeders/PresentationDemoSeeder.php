@@ -317,9 +317,9 @@ class PresentationDemoSeeder extends Seeder
         $expiringDocTypes = [
             ['title' => 'Medical Clearance Certificate', 'type' => DocumentType::MedicalCertificate, 'days' => 12],
             ['title' => 'NBI Clearance Renewal', 'type' => DocumentType::NbiClearance, 'days' => 18],
-            ['title' => 'TESDA NC II Competency Certificate', 'type' => DocumentType::Certificate, 'days' => 25],
+            ['title' => 'TESDA NC II Competency Certificate', 'type' => DocumentType::TrainingCertificate, 'days' => 25],
             ['title' => 'Fixed-Term Employment Contract', 'type' => DocumentType::EmploymentContract, 'days' => 33],
-            ['title' => 'Barangay & Police Clearance', 'type' => DocumentType::PoliceClearance, 'days' => 42],
+            ['title' => 'Government ID & Clearance Renewal', 'type' => DocumentType::GovernmentId, 'days' => 42],
             ['title' => 'Annual Physical Exam Clearance', 'type' => DocumentType::MedicalCertificate, 'days' => 51],
         ];
 
