@@ -82,7 +82,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
-                fn (): string => Blade::render('@livewire(\'owner-view-mode-toggle\')@include(\'filament.components.system-tour-trigger\')@livewire(\'entity-switcher\')'),
+                fn (): string => Blade::render('@include(\'filament.components.system-tour-trigger\')@livewire(\'entity-switcher\')'),
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,

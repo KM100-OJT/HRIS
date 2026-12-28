@@ -103,29 +103,6 @@ class AppServiceProvider extends ServiceProvider
 
             return false;
         });
-        Gate::before(function (User $user, string $ability): ?bool {
-            if (
-                session('owner_view_mode', false) === true
-                && $user->hasRole(RoleName::Owner->value)
-                && in_array($ability, [
-                    'create',
-                    'update',
-                    'delete',
-                    'deleteAny',
-                    'forceDelete',
-                    'forceDeleteAny',
-                    'restore',
-                    'restoreAny',
-                    'replicate',
-                    'reorder',
-                ], true)
-            ) {
-                return false;
-            }
-
-            return null;
-        });
-
         Gate::define('view-entity-dashboard', function (User $user, ?int $entityId = null) {
             if ($user->hasGroupWideAccess()) {
                 return true;
