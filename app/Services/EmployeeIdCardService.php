@@ -265,11 +265,7 @@ class EmployeeIdCardService
     public function signatureUrl(Employee $employee): ?string
     {
         if (filled($employee->signature_path)) {
-            $path = ltrim((string) $employee->signature_path, '/');
-
-            if (Storage::disk('public')->exists($path)) {
-                return asset('storage/'.$path);
-            }
+            return asset('storage/'.ltrim((string) $employee->signature_path, '/'));
         }
 
         return null;
