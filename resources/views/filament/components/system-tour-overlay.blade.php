@@ -11,8 +11,12 @@
             'path' => '/admin',
             'url' => url('/admin'),
             'selector' => '.fi-sidebar-header',
-            'cue' => 'Start on the Dashboard. Introduce the 4 companies: STC, Knoah Mari, Red Goose, and PETC.',
-            'script' => 'Good morning, everyone. Today, I will walk you through my Multi-Company HRIS built for the KM100 Group—covering STC, Knoah Mari, Red Goose, and PETC. Instead of maintaining separate spreadsheets or disconnected tools per company, I built one centralized, live-hosted platform that unifies 201 employee records, QR attendance, leave management, payroll, performance, and recruitment.',
+            'cue' => 'Start on the Dashboard and introduce all 4 companies.',
+            'points' => [
+                'I built a centralized Multi-Company HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
+                'Replaces separate spreadsheets and disconnected tools with one live-hosted platform.',
+                'Unifies 201 files, QR attendance, leave, payroll, performance, and recruitment.',
+            ],
         ],
         [
             'number' => 2,
@@ -21,8 +25,13 @@
             'path' => '/admin',
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
-            'cue' => 'Point to the User Profile menu. Explain Owner, HR Admin, Employee, and Attendance Kiosk roles.',
-            'script' => 'Access starts with a single unified login that automatically routes users based on their role. The Owner has full visibility across all four companies plus system-level controls. HR Admins manage day-to-day HR, attendance, and payroll operations, but are restricted from System Settings, Audit Logs, and Owner accounts. Employees are routed straight to their Self-Service Portal, and we also support a dedicated Attendance Kiosk role.',
+            'cue' => 'Point to the User Profile menu and explain role routing.',
+            'points' => [
+                'One unified login automatically routes each user based on their role:',
+                'Owner: full access across all 4 companies, Audit Logs, Users, and System Settings.',
+                'HR Admin: manages HR, attendance, and payroll, but cannot touch Settings or Owner accounts.',
+                'Employee & Kiosk: routed to Employee Self-Service Portal (/portal) or Attendance Kiosk.',
+            ],
         ],
         [
             'number' => 3,
@@ -31,8 +40,12 @@
             'path' => '/admin',
             'url' => url('/admin'),
             'selector' => '#km100-entity-switcher',
-            'cue' => 'Click the Company Switcher dropdown to toggle between All Operating Businesses and a single entity.',
-            'script' => 'Here on the Executive Dashboard, you get a real-time operational snapshot—active headcount by entity, a 7-day attendance and tardiness trend chart, upcoming approved leaves, and expiring employee documents. Using the Company Switcher at the top right, I can view All Operating Businesses together or isolate a single company like Red Goose or STC, which instantly filters every module and adapts the brand theme.',
+            'cue' => 'Click the Company Switcher dropdown at the top right.',
+            'points' => [
+                'Real-time overview: active headcount, 7-day attendance trend, upcoming leaves, and expiring docs.',
+                'Company Switcher toggles between All Operating Businesses and a single company.',
+                'Selecting Red Goose or STC instantly filters all data and updates the brand theme.',
+            ],
         ],
         [
             'number' => 4,
@@ -41,8 +54,12 @@
             'path' => '/admin/departments',
             'url' => url('/admin/departments'),
             'selector' => 'a[href$="/admin/departments"], .fi-header-heading',
-            'cue' => 'Highlight the Organization sidebar group: Entities, Departments, and Positions.',
-            'script' => 'Under Organization, I structured Entities, Departments, and Positions. Each of the four companies stores its own corporate profile, logo, TIN, and government employer numbers under Entities, while Departments and Positions are cleanly scoped per company so every employee is mapped accurately.',
+            'cue' => 'Point to Entities, Departments, and Positions in the sidebar.',
+            'points' => [
+                'Entities store each company\'s profile, logo, TIN, and government employer numbers.',
+                'Departments and Positions are scoped cleanly per company.',
+                'Keeps every employee mapped to the right company and organizational unit.',
+            ],
         ],
         [
             'number' => 5,
@@ -51,8 +68,12 @@
             'path' => '/admin/employees',
             'url' => url('/admin/employees'),
             'selector' => 'a[href$="/admin/employees"], .fi-header-heading',
-            'cue' => 'Open an employee to show the 7 tabs: Personal, Employment, Gov IDs, Contacts & Background, 201 Files, Movements & Exit, Portal.',
-            'script' => 'Moving to Core HR under Employees, this holds the complete digital 201 files with Excel export. To keep data entry clean and organized, I consolidated the employee form into 7 horizontal tabs: Personal, Employment, Gov IDs, Contacts and Background, 201 Files, Movements and Exit, and Portal access—so HR can manage everything from hiring to offboarding in one place.',
+            'cue' => 'Open an employee record to show the 7 horizontal tabs and Excel export.',
+            'points' => [
+                'Complete digital 201 files with search, entity filtering, and Excel export.',
+                'I consolidated the form into 7 clean tabs: Personal, Employment, Gov IDs, Contacts & Background, 201 Files, Movements & Exit, and Portal.',
+                'Covers the full employee lifecycle from hiring to offboarding in one screen.',
+            ],
         ],
         [
             'number' => 6,
@@ -61,8 +82,12 @@
             'path' => '/admin/issued-ids',
             'url' => url('/admin/issued-ids'),
             'selector' => 'a[href$="/admin/issued-ids"], .fi-header-heading',
-            'cue' => 'Show an active CR80 ID card, Print PDF action, and Revoke action.',
-            'script' => 'Next, under Core HR and Issued IDs, HR can issue official CR80 employee ID cards complete with a unique QR serial, photo, and e-signature. Cards can be exported directly as print-ready PDFs. If a card is lost or an employee separates from the company, clicking Revoke immediately invalidates that QR code at the attendance scanner while preserving historical logs.',
+            'cue' => 'Point to Print PDF and Revoke on an issued ID card.',
+            'points' => [
+                'Generates official CR80 employee ID cards with unique QR serial, photo, and e-signature.',
+                'Print-ready PDF export directly from the table.',
+                'Clicking Revoke immediately invalidates lost or resigned employee QR codes at the scanner.',
+            ],
         ],
         [
             'number' => 7,
@@ -71,8 +96,11 @@
             'path' => '/admin/announcements',
             'url' => url('/admin/announcements'),
             'selector' => 'a[href$="/admin/announcements"], .fi-header-heading',
-            'cue' => 'Mention pinned/company-scoped Announcements and confidential Disciplinary Records.',
-            'script' => 'Rounding out Core HR, I included Announcements and Disciplinary Records. HR can broadcast group-wide or entity-specific announcements directly to the Employee Portal, and securely document notices to explain, warnings, or suspensions linked to an employee\'s profile.',
+            'cue' => 'Mention pinned Announcements and Disciplinary Records.',
+            'points' => [
+                'Announcements broadcast group-wide or company-specific updates to the Employee Portal.',
+                'Disciplinary Records securely log notices to explain, warnings, and suspensions.',
+            ],
         ],
         [
             'number' => 8,
@@ -81,8 +109,12 @@
             'path' => '/admin/attendance',
             'url' => url('/admin/attendance'),
             'selector' => 'a[href$="/admin/attendance"], .fi-header-heading',
-            'cue' => 'Show the QR scanner and Daily Time Records (DTR) with computed late, undertime, and overtime.',
-            'script' => 'Under Time and Leave, the system handles Work Schedules, Philippine Holidays, and QR Attendance. HR can assign default shifts or schedule custom shifts in advance using the interactive calendar on each employee profile. Here in Attendance, employees scan their QR ID via barcode scanner or webcam, and the engine automatically computes time-in, time-out, late minutes, undertime, and overtime in their Daily Time Records.',
+            'cue' => 'Show the QR scanner and Daily Time Records (DTR) table.',
+            'points' => [
+                'Supports Work Schedules (plus interactive calendar scheduling) and Philippine Holidays.',
+                'Employees scan their QR ID via barcode scanner or webcam.',
+                'Automatically computes time-in, time-out, late minutes, undertime, and overtime in DTR.',
+            ],
         ],
         [
             'number' => 9,
@@ -91,8 +123,12 @@
             'path' => '/admin/leave-requests',
             'url' => url('/admin/leave-requests'),
             'selector' => 'a[href$="/admin/leave-requests"], .fi-header-heading',
-            'cue' => 'Explain Paid vs Unpaid Leave handling, Leave Credits validation, and Overtime Requests.',
-            'script' => 'For Leave Requests, Leave Credits, and Overtime Requests, each leave type is configured as either Paid or Unpaid. When an employee files a paid leave, the system validates their remaining Leave Credits before approval; unpaid leaves are automatically factored as deductions in payroll, while approved overtime requests feed directly into overtime pay.',
+            'cue' => 'Highlight Leave approval, Leave Credits, and Overtime Requests.',
+            'points' => [
+                'Leave types are configured as Paid or Unpaid.',
+                'Paid leaves validate and deduct from Leave Credits; unpaid leaves deduct in payroll.',
+                'Approved Overtime Requests flow straight into payroll computation.',
+            ],
         ],
         [
             'number' => 10,
@@ -101,8 +137,12 @@
             'path' => '/admin/payroll-runs',
             'url' => url('/admin/payroll-runs'),
             'selector' => 'a[href$="/admin/payroll-runs"], .fi-header-heading',
-            'cue' => 'Open a Payroll Run to show statutory deductions (SSS, PhilHealth, Pag-IBIG, BIR), Loans, Payslip PDF, and 13th Month Pay.',
-            'script' => 'Under Payroll and Compensation, HR selects a cutoff period to run payroll. The computation engine automatically calculates basic pay, tardiness and absence deductions, overtime, active Employee Loans, and Philippine statutory contributions—SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax—using configurable rate tables. From here, HR can download individual PDF payslips, export bank payroll files, and generate 13th Month Pay.',
+            'cue' => 'Open a Payroll Run to show deductions, Payslip PDF, and 13th Month Pay.',
+            'points' => [
+                'Select a cutoff period to auto-compute basic pay, absences, overtime, and Employee Loans.',
+                'Applies SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax from configurable rate tables.',
+                'Supports individual Payslip PDF downloads, bank export, and 13th Month Pay.',
+            ],
         ],
         [
             'number' => 11,
@@ -111,8 +151,11 @@
             'path' => '/admin/performance-evaluations',
             'url' => url('/admin/performance-evaluations'),
             'selector' => 'a[href$="/admin/performance-evaluations"], .fi-header-heading',
-            'cue' => 'Highlight Performance Evaluations, Evaluation Periods, Rankings, and Training Programs.',
-            'script' => 'Under Performance and Training, I built Evaluation Periods, Performance Evaluations, Employee Rankings, and Training Programs. Managers and HR can score employees against structured criteria per period, review rankings across teams, and track training attendance and completion.',
+            'cue' => 'Point out Evaluations, Rankings, and Training Programs.',
+            'points' => [
+                'Managers score employees against structured criteria per Evaluation Period.',
+                'Generates Performance Rankings and tracks Training Program completions.',
+            ],
         ],
         [
             'number' => 12,
@@ -121,8 +164,11 @@
             'path' => '/admin/job-postings',
             'url' => url('/admin/job-postings'),
             'selector' => 'a[href$="/admin/job-postings"], .fi-header-heading',
-            'cue' => 'Show Job Postings per entity and Job Applicants pipeline.',
-            'script' => 'Under Recruitment, HR can open Job Postings per company and track Job Applicants through each hiring stage—keeping recruitment, onboarding, and 201 record creation connected in one workflow.',
+            'cue' => 'Show Job Postings per entity and Applicant pipeline.',
+            'points' => [
+                'Publish Job Postings per company and track Job Applicants from application to hire.',
+                'Keeps recruitment and employee 201 onboarding connected in one system.',
+            ],
         ],
         [
             'number' => 13,
@@ -131,8 +177,11 @@
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
             'selector' => 'a[href$="/admin/reports-center"], .fi-header-heading',
-            'cue' => 'Show the 4 Reports Center exports and mention Owner-only Activity Logs, Users/Roles, and System Settings.',
-            'script' => 'Under System and Compliance, the Reports Center generates ready-to-submit Headcount, Attendance, Statutory Remittance, and Leave Utilization reports in Excel or PDF. For governance and security, Activity Audit Logs, User and Role permissions, and System Settings are strictly locked to the Owner role.',
+            'cue' => 'Show the 4 Reports Center exports and Owner-only governance.',
+            'points' => [
+                'Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization (Excel/PDF).',
+                'Activity Audit Logs, User/Role permissions, and System Settings are strictly Owner-only.',
+            ],
         ],
         [
             'number' => 14,
@@ -141,8 +190,12 @@
             'path' => '/admin',
             'url' => url('/admin'),
             'selector' => '.fi-user-menu',
-            'cue' => 'Open User Menu -> Employee Portal (or /portal) to show Digital ID, DTR, Leave, Payslips, and Rankings.',
-            'script' => 'Finally, in the Employee Self-Service Portal, employees can log in anytime to view their Digital QR ID, daily attendance logs, leave balances, payslips, performance rankings, and company announcements—eliminating manual follow-ups with HR. That completes the tour of my Multi-Company HRIS. Thank you for your time, and I am now ready for your questions.',
+            'cue' => 'Open User Menu -> Employee Portal (/portal), then close.',
+            'points' => [
+                'Employees log in to /portal to view their Digital QR ID, DTR logs, leave balances, payslips, and rankings.',
+                'Eliminates manual follow-ups with HR.',
+                'That completes my Multi-Company HRIS—thank you, and I am ready for your questions.',
+            ],
         ],
     ];
 @endphp
@@ -250,8 +303,8 @@
                 } catch (e) {}
             },
             copyScript() {
-                if (navigator.clipboard && this.current) {
-                    navigator.clipboard.writeText(this.current.script);
+                if (navigator.clipboard && this.current && this.current.points) {
+                    navigator.clipboard.writeText(this.current.points.map((p) => '• ' + p).join('\n'));
                     this.copied = true;
                     setTimeout(() => { this.copied = false; }, 1600);
                 }
@@ -372,9 +425,16 @@
             <p class="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
                x-text="current.cue"></p>
 
-            {{-- Spoken Script --}}
+            {{-- Talking Points (Bullets) --}}
             <div class="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
-                <span x-text="`&quot;${current.script}&quot;`"></span>
+                <ul class="space-y-1.5">
+                    <template x-for="(point, pIdx) in (current.points || [])" :key="pIdx">
+                        <li class="flex items-start gap-2">
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600 dark:bg-primary-400"></span>
+                            <span x-text="point"></span>
+                        </li>
+                    </template>
+                </ul>
             </div>
 
             {{-- Progress Dots --}}
