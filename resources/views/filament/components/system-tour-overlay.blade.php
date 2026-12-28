@@ -40,7 +40,7 @@
             'duration' => '25 sec',
             'path' => '/admin/departments',
             'url' => url('/admin/departments'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/departments"], .fi-header-heading',
             'cue' => 'Highlight the Organization sidebar group: Entities, Departments, and Positions.',
             'script' => 'Under Organization, I structured Entities, Departments, and Positions. Each of the four companies stores its own corporate profile, logo, TIN, and government employer numbers under Entities, while Departments and Positions are cleanly scoped per company so every employee is mapped accurately.',
         ],
@@ -50,7 +50,7 @@
             'duration' => '35 sec',
             'path' => '/admin/employees',
             'url' => url('/admin/employees'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/employees"], .fi-header-heading',
             'cue' => 'Open an employee to show the 7 tabs: Personal, Employment, Gov IDs, Contacts & Background, 201 Files, Movements & Exit, Portal.',
             'script' => 'Moving to Core HR under Employees, this holds the complete digital 201 files with Excel export. To keep data entry clean and organized, I consolidated the employee form into 7 horizontal tabs: Personal, Employment, Gov IDs, Contacts and Background, 201 Files, Movements and Exit, and Portal access—so HR can manage everything from hiring to offboarding in one place.',
         ],
@@ -60,7 +60,7 @@
             'duration' => '30 sec',
             'path' => '/admin/issued-ids',
             'url' => url('/admin/issued-ids'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/issued-ids"], .fi-header-heading',
             'cue' => 'Show an active CR80 ID card, Print PDF action, and Revoke action.',
             'script' => 'Next, under Core HR and Issued IDs, HR can issue official CR80 employee ID cards complete with a unique QR serial, photo, and e-signature. Cards can be exported directly as print-ready PDFs. If a card is lost or an employee separates from the company, clicking Revoke immediately invalidates that QR code at the attendance scanner while preserving historical logs.',
         ],
@@ -70,7 +70,7 @@
             'duration' => '25 sec',
             'path' => '/admin/announcements',
             'url' => url('/admin/announcements'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/announcements"], .fi-header-heading',
             'cue' => 'Mention pinned/company-scoped Announcements and confidential Disciplinary Records.',
             'script' => 'Rounding out Core HR, I included Announcements and Disciplinary Records. HR can broadcast group-wide or entity-specific announcements directly to the Employee Portal, and securely document notices to explain, warnings, or suspensions linked to an employee\'s profile.',
         ],
@@ -80,7 +80,7 @@
             'duration' => '45 sec',
             'path' => '/admin/attendance',
             'url' => url('/admin/attendance'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/attendance"], .fi-header-heading',
             'cue' => 'Show the QR scanner and Daily Time Records (DTR) with computed late, undertime, and overtime.',
             'script' => 'Under Time and Leave, the system handles Work Schedules, Philippine Holidays, and QR Attendance. HR can assign default shifts or schedule custom shifts in advance using the interactive calendar on each employee profile. Here in Attendance, employees scan their QR ID via barcode scanner or webcam, and the engine automatically computes time-in, time-out, late minutes, undertime, and overtime in their Daily Time Records.',
         ],
@@ -90,7 +90,7 @@
             'duration' => '30 sec',
             'path' => '/admin/leave-requests',
             'url' => url('/admin/leave-requests'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/leave-requests"], .fi-header-heading',
             'cue' => 'Explain Paid vs Unpaid Leave handling, Leave Credits validation, and Overtime Requests.',
             'script' => 'For Leave Requests, Leave Credits, and Overtime Requests, each leave type is configured as either Paid or Unpaid. When an employee files a paid leave, the system validates their remaining Leave Credits before approval; unpaid leaves are automatically factored as deductions in payroll, while approved overtime requests feed directly into overtime pay.',
         ],
@@ -100,7 +100,7 @@
             'duration' => '45 sec',
             'path' => '/admin/payroll-runs',
             'url' => url('/admin/payroll-runs'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/payroll-runs"], .fi-header-heading',
             'cue' => 'Open a Payroll Run to show statutory deductions (SSS, PhilHealth, Pag-IBIG, BIR), Loans, Payslip PDF, and 13th Month Pay.',
             'script' => 'Under Payroll and Compensation, HR selects a cutoff period to run payroll. The computation engine automatically calculates basic pay, tardiness and absence deductions, overtime, active Employee Loans, and Philippine statutory contributions—SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax—using configurable rate tables. From here, HR can download individual PDF payslips, export bank payroll files, and generate 13th Month Pay.',
         ],
@@ -110,7 +110,7 @@
             'duration' => '25 sec',
             'path' => '/admin/performance-evaluations',
             'url' => url('/admin/performance-evaluations'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/performance-evaluations"], .fi-header-heading',
             'cue' => 'Highlight Performance Evaluations, Evaluation Periods, Rankings, and Training Programs.',
             'script' => 'Under Performance and Training, I built Evaluation Periods, Performance Evaluations, Employee Rankings, and Training Programs. Managers and HR can score employees against structured criteria per period, review rankings across teams, and track training attendance and completion.',
         ],
@@ -120,7 +120,7 @@
             'duration' => '25 sec',
             'path' => '/admin/job-postings',
             'url' => url('/admin/job-postings'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/job-postings"], .fi-header-heading',
             'cue' => 'Show Job Postings per entity and Job Applicants pipeline.',
             'script' => 'Under Recruitment, HR can open Job Postings per company and track Job Applicants through each hiring stage—keeping recruitment, onboarding, and 201 record creation connected in one workflow.',
         ],
@@ -130,7 +130,7 @@
             'duration' => '30 sec',
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
-            'selector' => '.fi-main',
+            'selector' => 'a[href$="/admin/reports-center"], .fi-header-heading',
             'cue' => 'Show the 4 Reports Center exports and mention Owner-only Activity Logs, Users/Roles, and System Settings.',
             'script' => 'Under System and Compliance, the Reports Center generates ready-to-submit Headcount, Attendance, Statutory Remittance, and Leave Utilization reports in Excel or PDF. For governance and security, Activity Audit Logs, User and Role permissions, and System Settings are strictly locked to the Owner role.',
         ],
@@ -253,7 +253,15 @@
                 const step = this.current;
                 if (!step) return;
 
-                const el = step.selector ? document.querySelector(step.selector) : null;
+                let el = null;
+                if (step.selector) {
+                    const candidates = Array.from(document.querySelectorAll(step.selector));
+                    el = candidates.find((node) => {
+                        const r = node.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                    }) || null;
+                }
+
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const cardEl = this.$refs.card;
@@ -262,10 +270,9 @@
 
                 if (el) {
                     const rect = el.getBoundingClientRect();
-                    const isVisible = rect.width > 0 && rect.height > 0;
                     const isHuge = rect.height > vh * 0.72 && rect.width > vw * 0.55;
 
-                    if (isVisible && !isHuge) {
+                    if (!isHuge) {
                         const pad = 6;
                         this.spotlightRect = {
                             top: Math.max(4, rect.top - pad),
@@ -273,6 +280,14 @@
                             width: Math.min(vw - 8, rect.width + pad * 2),
                             height: Math.min(vh - 8, rect.height + pad * 2),
                         };
+
+                        // If target is on the left sidebar, place popover cleanly to its right
+                        if (rect.left < vw * 0.3 && rect.right + 18 + cardW <= vw - 12) {
+                            const top = Math.max(16, Math.min(rect.top - 16, vh - cardH - 16));
+                            const left = rect.right + 18;
+                            this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
+                            return;
+                        }
 
                         let top = rect.bottom + 14;
                         if (top + cardH > vh - 16) {
@@ -285,7 +300,6 @@
                     }
                 }
 
-                // Fallback or full-page module highlight: anchor cleanly to bottom-right inside viewport
                 this.spotlightRect = null;
                 this.popoverStyle = `bottom: 20px; right: 20px; width: ${cardW}px;`;
             }
@@ -307,9 +321,9 @@
         {{-- Spotlight Cutout Box --}}
         <div
             x-show="spotlightRect"
-            class="pointer-events-none fixed rounded-xl ring-2 ring-primary-400 transition-all duration-200"
+            class="pointer-events-none fixed rounded-xl ring-2 ring-white transition-all duration-200"
             :style="spotlightRect
-                ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 9999px rgba(15,23,42,0.62);`
+                ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.75), 0 0 0 9999px rgba(15,23,42,0.62);`
                 : ''"
         ></div>
 
