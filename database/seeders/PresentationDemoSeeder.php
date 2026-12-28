@@ -271,13 +271,20 @@ class PresentationDemoSeeder extends Seeder
                     ];
                 }
 
-                DailyTimeRecord::withoutGlobalScopes()->updateOrCreate(
-                    [
+                $existingDtr = DailyTimeRecord::withoutGlobalScopes()
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('record_date', $date)
+                    ->first();
+
+                if ($existingDtr) {
+                    $existingDtr->update($attributes);
+                } else {
+                    DailyTimeRecord::withoutGlobalScopes()->create([
                         'employee_id' => $employee->id,
                         'record_date' => $date,
-                    ],
-                    $attributes
-                );
+                        ...$attributes,
+                    ]);
+                }
             }
         }
 
