@@ -24,6 +24,7 @@ use App\Models\WorkSchedule;
 use App\Services\EmployeeIdCardService;
 use App\Services\PayrollComputationService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
