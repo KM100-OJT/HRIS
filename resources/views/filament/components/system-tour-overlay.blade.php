@@ -10,7 +10,7 @@
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => '.fi-sidebar-header',
+            'selector' => '.fi-wi-stats-overview, .fi-sidebar-header',
             'cue' => 'Start on the Dashboard and introduce all 4 companies.',
             'points' => [
                 'I built a centralized Multi-Company HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
@@ -53,7 +53,7 @@
             'duration' => '25 sec',
             'path' => '/admin/departments',
             'url' => url('/admin/departments'),
-            'selector' => 'a[href$="/admin/departments"], .fi-header-heading',
+            'selector' => '.fi-header, a[href$="/admin/departments"]',
             'cue' => 'Point to Entities, Departments, and Positions in the sidebar.',
             'points' => [
                 'Entities store each company\'s profile, logo, TIN, and government employer numbers.',
@@ -67,7 +67,7 @@
             'duration' => '35 sec',
             'path' => '/admin/employees',
             'url' => url('/admin/employees'),
-            'selector' => 'a[href$="/admin/employees"], .fi-header-heading',
+            'selector' => '.fi-ta-header-toolbar, .fi-header',
             'cue' => 'Open an employee record to show the 7 horizontal tabs and Excel export.',
             'points' => [
                 'Complete digital 201 files with search, entity filtering, and Excel export.',
@@ -81,7 +81,7 @@
             'duration' => '30 sec',
             'path' => '/admin/issued-ids',
             'url' => url('/admin/issued-ids'),
-            'selector' => 'a[href$="/admin/issued-ids"], .fi-header-heading',
+            'selector' => '.fi-ta-ctn, .fi-header',
             'cue' => 'Point to Print PDF and Revoke on an issued ID card.',
             'points' => [
                 'Generates official CR80 employee ID cards with unique QR serial, photo, and e-signature.',
@@ -95,7 +95,7 @@
             'duration' => '25 sec',
             'path' => '/admin/announcements',
             'url' => url('/admin/announcements'),
-            'selector' => 'a[href$="/admin/announcements"], .fi-header-heading',
+            'selector' => '.fi-header, .fi-ta-ctn',
             'cue' => 'Mention pinned Announcements and Disciplinary Records.',
             'points' => [
                 'Announcements broadcast group-wide or company-specific updates to the Employee Portal.',
@@ -108,7 +108,7 @@
             'duration' => '45 sec',
             'path' => '/admin/attendance',
             'url' => url('/admin/attendance'),
-            'selector' => 'a[href$="/admin/attendance"], .fi-header-heading',
+            'selector' => '[x-ref="kioskRoot"] > div:first-child, .fi-header',
             'cue' => 'Show the QR scanner and Daily Time Records (DTR) table.',
             'points' => [
                 'Supports Work Schedules (plus interactive calendar scheduling) and Philippine Holidays.',
@@ -122,7 +122,7 @@
             'duration' => '30 sec',
             'path' => '/admin/leave-requests',
             'url' => url('/admin/leave-requests'),
-            'selector' => 'a[href$="/admin/leave-requests"], .fi-header-heading',
+            'selector' => '.fi-ta-ctn, .fi-header',
             'cue' => 'Highlight Leave approval, Leave Credits, and Overtime Requests.',
             'points' => [
                 'Leave types are configured as Paid or Unpaid.',
@@ -136,7 +136,7 @@
             'duration' => '45 sec',
             'path' => '/admin/payroll-runs',
             'url' => url('/admin/payroll-runs'),
-            'selector' => 'a[href$="/admin/payroll-runs"], .fi-header-heading',
+            'selector' => '.fi-ta-ctn, .fi-header',
             'cue' => 'Open a Payroll Run to show deductions, Payslip PDF, and 13th Month Pay.',
             'points' => [
                 'Select a cutoff period to auto-compute basic pay, absences, overtime, and Employee Loans.',
@@ -150,7 +150,7 @@
             'duration' => '25 sec',
             'path' => '/admin/performance-evaluations',
             'url' => url('/admin/performance-evaluations'),
-            'selector' => 'a[href$="/admin/performance-evaluations"], .fi-header-heading',
+            'selector' => '.fi-header, .fi-ta-ctn',
             'cue' => 'Point out Evaluations, Rankings, and Training Programs.',
             'points' => [
                 'Managers score employees against structured criteria per Evaluation Period.',
@@ -163,7 +163,7 @@
             'duration' => '25 sec',
             'path' => '/admin/job-postings',
             'url' => url('/admin/job-postings'),
-            'selector' => 'a[href$="/admin/job-postings"], .fi-header-heading',
+            'selector' => '.fi-header, .fi-ta-ctn',
             'cue' => 'Show Job Postings per entity and Applicant pipeline.',
             'points' => [
                 'Publish Job Postings per company and track Job Applicants from application to hire.',
@@ -176,7 +176,7 @@
             'duration' => '30 sec',
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
-            'selector' => 'a[href$="/admin/reports-center"], .fi-header-heading',
+            'selector' => '.fi-header, .fi-page-content',
             'cue' => 'Show the 4 Reports Center exports and Owner-only governance.',
             'points' => [
                 'Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization (Excel/PDF).',
@@ -313,24 +313,28 @@
                 const step = this.current;
                 if (!step) return;
 
-                let el = null;
-                if (step.selector) {
-                    const candidates = Array.from(document.querySelectorAll(step.selector));
-                    el = candidates.find((node) => {
-                        const r = node.getBoundingClientRect();
-                        return r.width > 0 && r.height > 0;
-                    }) || null;
-                }
-
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const cardEl = this.$refs.card;
                 const cardW = Math.min(430, vw - 24);
                 const cardH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
 
+                let el = null;
+                if (step.selector) {
+                    const candidates = Array.from(document.querySelectorAll(step.selector));
+                    el = candidates.find((node) => {
+                        const r = node.getBoundingClientRect();
+                        const huge = r.height > vh * 0.68 && r.width > vw * 0.55;
+                        return r.width > 0 && r.height > 0 && !huge;
+                    }) || candidates.find((node) => {
+                        const r = node.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                    }) || null;
+                }
+
                 if (el) {
                     const rect = el.getBoundingClientRect();
-                    const isHuge = rect.height > vh * 0.72 && rect.width > vw * 0.55;
+                    const isHuge = rect.height > vh * 0.68 && rect.width > vw * 0.55;
 
                     if (!isHuge) {
                         const pad = 6;
