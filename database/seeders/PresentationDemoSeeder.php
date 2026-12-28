@@ -449,7 +449,7 @@ class PresentationDemoSeeder extends Seeder
                     'purpose' => $ot['purpose'],
                 ],
                 [
-                    'ot_date' => now()->addDays($ot['offset'])->toDateString(),
+                    'overtime_date' => now()->addDays($ot['offset'])->toDateString(),
                     'start_time' => '17:00:00',
                     'end_time' => Carbon::parse('17:00:00')->addMinutes((int) ($ot['hours'] * 60))->format('H:i:s'),
                     'hours_requested' => $ot['hours'],
