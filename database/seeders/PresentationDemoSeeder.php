@@ -664,7 +664,7 @@ class PresentationDemoSeeder extends Seeder
             ['email' => 'demo.applicant1@example.com', 'first' => 'Gabriel', 'last' => 'Navarro', 'stage' => ApplicantStage::Applied],
             ['email' => 'demo.applicant2@example.com', 'first' => 'Clarisse', 'last' => 'Tolentino', 'stage' => ApplicantStage::Screening],
             ['email' => 'demo.applicant3@example.com', 'first' => 'kenneth.dizon@example.com', 'last' => 'Dizon', 'stage' => ApplicantStage::Interview],
-            ['email' => 'demo.applicant4@example.com', 'first' => 'Samantha', 'last' => 'Aquino', 'stage' => ApplicantStage::JobOffer],
+            ['email' => 'demo.applicant4@example.com', 'first' => 'Samantha', 'last' => 'Aquino', 'stage' => ApplicantStage::Offer],
             ['email' => 'demo.applicant5@example.com', 'first' => 'Jerome', 'last' => 'Pascual', 'stage' => ApplicantStage::Hired],
         ];
 
