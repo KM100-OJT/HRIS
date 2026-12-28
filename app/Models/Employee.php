@@ -190,17 +190,21 @@ class Employee extends Model implements HasMedia
             return $this->workSchedule;
         }
 
-        return Cache::memo()->remember(
-            "hris.entity_default_schedule.{$this->entity_id}",
+        $defaultScheduleId = Cache::memo()->remember(
+            "hris.entity_default_schedule_id.{$this->entity_id}",
             300,
-            fn (): ?WorkSchedule => WorkSchedule::withoutGlobalScopes()
+            fn (): ?int => WorkSchedule::withoutGlobalScopes()
                 ->where('entity_id', $this->entity_id)
                 ->where('is_default', true)
-                ->first()
+                ->value('id')
                 ?? WorkSchedule::withoutGlobalScopes()
                     ->where('entity_id', $this->entity_id)
-                    ->first()
+                    ->value('id')
         );
+
+        return $defaultScheduleId
+            ? WorkSchedule::withoutGlobalScopes()->find($defaultScheduleId)
+            : null;
     }
 
     public function salaryStructure(): HasOne

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\RoleName;
 use App\Models\Department;
+use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\LeaveType;
 use App\Models\PagibigSetting;
@@ -42,6 +43,13 @@ class ProductionSeeder extends Seeder
         }
 
         $this->seedInitialAccounts();
+
+        if (
+            Employee::withoutGlobalScopes()->where('employee_number', 'like', 'DEMO-%')->doesntExist()
+            && Employee::withoutGlobalScopes()->count() <= 2
+        ) {
+            $this->call(PresentationDemoSeeder::class);
+        }
     }
 
     private function seedDefaultWorkSchedules(): void
