@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CivilStatus;
+use App\Enums\EmploymentStatus;
+use App\Enums\Gender;
 use App\Enums\RoleName;
 use App\Livewire\OwnerViewModeToggle;
 use App\Models\Employee;
@@ -38,10 +41,10 @@ class OwnerViewModeTest extends TestCase
             'first_name' => 'View',
             'last_name' => 'Tester',
             'birthdate' => '1995-01-01',
-            'sex' => 'Male',
-            'civil_status' => 'Single',
+            'sex' => Gender::Male,
+            'civil_status' => CivilStatus::Single,
             'email' => 'view.tester@example.com',
-            'employment_status' => 'Regular',
+            'employment_status' => EmploymentStatus::Regular,
             'date_hired' => '2024-01-01',
             'basic_salary' => 25000,
         ]);
