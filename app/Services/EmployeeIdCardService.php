@@ -15,6 +15,7 @@ use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class EmployeeIdCardService
@@ -251,7 +252,11 @@ class EmployeeIdCardService
         }
 
         if (filled($employee->photo_path)) {
-            return asset('storage/'.ltrim((string) $employee->photo_path, '/'));
+            $path = ltrim((string) $employee->photo_path, '/');
+
+            if (Storage::disk('public')->exists($path)) {
+                return asset('storage/'.$path);
+            }
         }
 
         return null;
@@ -260,7 +265,11 @@ class EmployeeIdCardService
     public function signatureUrl(Employee $employee): ?string
     {
         if (filled($employee->signature_path)) {
-            return asset('storage/'.ltrim((string) $employee->signature_path, '/'));
+            $path = ltrim((string) $employee->signature_path, '/');
+
+            if (Storage::disk('public')->exists($path)) {
+                return asset('storage/'.$path);
+            }
         }
 
         return null;
