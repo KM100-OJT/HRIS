@@ -152,6 +152,7 @@
         id="km100-system-tour"
         x-data="{
             open: false,
+            positioned: false,
             stepIndex: 0,
             copied: false,
             steps: @js($tourSteps),
@@ -176,13 +177,15 @@
                     if (isActive && savedIdx >= 0 && savedIdx < this.steps.length) {
                         this.stepIndex = savedIdx;
                         this.open = true;
-                        this.$nextTick(() => setTimeout(() => this.position(), 180));
+                        this.positioned = false;
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(), 80)));
                     } else if (!hasSeen && window.location.pathname === '/admin') {
                         this.stepIndex = 0;
                         this.open = true;
+                        this.positioned = false;
                         localStorage.setItem('km100_tour_active', '1');
                         localStorage.setItem('km100_tour_step', '0');
-                        this.$nextTick(() => setTimeout(() => this.position(), 250));
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(), 120)));
                     }
                 } catch (e) {}
             },
@@ -198,12 +201,14 @@
 
                 const target = this.steps[idx];
                 if (target && window.location.pathname !== target.path) {
+                    this.positioned = false;
                     window.location.assign(target.url);
                     return;
                 }
 
                 this.open = true;
-                this.$nextTick(() => setTimeout(() => this.position(), 120));
+                this.positioned = false;
+                this.$nextTick(() => requestAnimationFrame(() => this.position()));
             },
             goTo(idx) {
                 if (idx < 0 || idx >= this.steps.length) return;
@@ -216,11 +221,12 @@
 
                 const target = this.steps[idx];
                 if (target && window.location.pathname !== target.path) {
+                    this.positioned = false;
                     window.location.assign(target.url);
                     return;
                 }
 
-                this.$nextTick(() => setTimeout(() => this.position(), 100));
+                this.$nextTick(() => requestAnimationFrame(() => this.position()));
             },
             next() {
                 if (this.stepIndex >= this.steps.length - 1) {
@@ -235,7 +241,8 @@
                 }
             },
             finish() {
-                this.open = false;
+                this.positioned = false;
+                setTimeout(() => { this.open = false; }, 160);
                 try {
                     localStorage.removeItem('km100_tour_active');
                     localStorage.removeItem('km100_tour_step');
@@ -286,6 +293,7 @@
                             const top = Math.max(16, Math.min(rect.top - 16, vh - cardH - 16));
                             const left = rect.right + 18;
                             this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
+                            this.positioned = true;
                             return;
                         }
 
@@ -296,12 +304,14 @@
                         }
                         const left = Math.max(12, Math.min(rect.left, vw - cardW - 12));
                         this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
+                        this.positioned = true;
                         return;
                     }
                 }
 
                 this.spotlightRect = null;
                 this.popoverStyle = `bottom: 20px; right: 20px; width: ${cardW}px;`;
+                this.positioned = true;
             }
         }"
         x-show="open"
@@ -321,7 +331,8 @@
         {{-- Spotlight Cutout Box --}}
         <div
             x-show="spotlightRect"
-            class="pointer-events-none fixed rounded-xl ring-2 ring-white transition-all duration-200"
+            class="pointer-events-none fixed rounded-xl ring-2 ring-white transition-all duration-300 ease-out"
+            :class="positioned ? 'opacity-100' : 'opacity-0'"
             :style="spotlightRect
                 ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.75), 0 0 0 9999px rgba(15,23,42,0.62);`
                 : ''"
@@ -330,7 +341,8 @@
         {{-- Floating Tour Popover Card --}}
         <div
             x-ref="card"
-            class="fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-200 dark:border-white/15 dark:bg-gray-900"
+            class="fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-gray-900"
+            :class="positioned ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-95 pointer-events-none'"
             :style="popoverStyle"
         >
             {{-- Top Row --}}
