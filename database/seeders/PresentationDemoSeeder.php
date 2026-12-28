@@ -198,13 +198,15 @@ class PresentationDemoSeeder extends Seeder
                 );
             }
 
-            // Seed 5 sample DTR days in December 2026 so Attendance & Payroll have real logs
+            // Seed DTRs across the last 7 days so the Dashboard "Attendance & Tardiness Trend (Last 7 Days)" is populated
             $sampleDates = [
-                ['2026-12-01', '07:55:00', '17:05:00'],
-                ['2026-12-02', '08:20:00', '17:00:00'], // 20 mins late
-                ['2026-12-03', '07:58:00', '19:00:00'], // 2 hrs overtime
-                ['2026-12-04', '08:00:00', '17:02:00'],
-                ['2026-12-07', '07:59:00', '17:00:00'],
+                [now()->subDays(6)->toDateString(), '07:55:00', '17:05:00'],
+                [now()->subDays(5)->toDateString(), '08:20:00', '17:00:00'], // 20 mins late
+                [now()->subDays(4)->toDateString(), '07:58:00', '19:00:00'], // 2 hrs overtime
+                [now()->subDays(3)->toDateString(), '08:00:00', '17:02:00'],
+                [now()->subDays(2)->toDateString(), '08:25:00', '17:00:00'], // 25 mins late
+                [now()->subDays(1)->toDateString(), '07:56:00', '17:05:00'],
+                [now()->toDateString(), '07:59:00', '17:00:00'],
             ];
 
             foreach ($sampleDates as [$date, $in, $out]) {
@@ -245,12 +247,12 @@ class PresentationDemoSeeder extends Seeder
                 [
                     'employee_id' => $primaryEmployee->id,
                     'leave_type_id' => $vl->id,
-                    'reason' => 'Family errand (Demo Approved Leave)',
+                    'reason' => 'Family errand (Demo Upcoming Approved Leave)',
                 ],
                 [
-                    'start_date' => '2026-12-10',
-                    'end_date' => '2026-12-10',
-                    'number_of_days' => 1,
+                    'start_date' => now()->addDays(2)->toDateString(),
+                    'end_date' => now()->addDays(3)->toDateString(),
+                    'number_of_days' => 2,
                     'status' => RequestStatus::Approved,
                 ]
             );

@@ -34,7 +34,7 @@ class PresentationDemoSeederTest extends TestCase
 
         $this->assertSame(4, Employee::withoutGlobalScopes()->where('employee_number', 'like', 'DEMO-%')->count());
         $this->assertSame(4, EmployeeIdIssuance::query()->count());
-        $this->assertSame(20, DailyTimeRecord::withoutGlobalScopes()->count());
+        $this->assertSame(28, DailyTimeRecord::withoutGlobalScopes()->count());
         $this->assertSame(2, LeaveRequest::withoutGlobalScopes()->count());
         $this->assertSame(4, PayrollRun::withoutGlobalScopes()->count());
         $this->assertSame(1, Announcement::withoutGlobalScopes()->count());
