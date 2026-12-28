@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ApplicantStage;
 use App\Enums\AttendanceStatus;
 use App\Enums\CivilStatus;
+use App\Enums\DocumentType;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\RequestStatus;
@@ -11,19 +13,30 @@ use App\Enums\RoleName;
 use App\Models\Announcement;
 use App\Models\DailyTimeRecord;
 use App\Models\Department;
+use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\EmployeeLoan;
 use App\Models\Entity;
+use App\Models\EvaluationPeriod;
+use App\Models\JobApplicant;
+use App\Models\JobPosting;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
 use App\Models\PayrollRun;
+use App\Models\PerformanceEvaluation;
 use App\Models\Position;
 use App\Models\SalaryAllowance;
 use App\Models\SalaryStructure;
+use App\Models\TrainingParticipant;
+use App\Models\TrainingProgram;
 use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\EmployeeIdCardService;
 use App\Services\PayrollComputationService;
+use App\Services\PerformanceRankingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -300,76 +313,152 @@ class PresentationDemoSeeder extends Seeder
             }
         }
 
-        // Seed Leave Credits & sample Leave Requests for the primary demo employee
-        $primaryEmployee = $demoEmployees[0] ?? null;
+        // Seed Expiring Employee Documents (Next 60 Days) for all 6 demo employees
+        $expiringDocTypes = [
+            ['title' => 'Medical Clearance Certificate', 'type' => DocumentType::MedicalCertificate, 'days' => 12],
+            ['title' => 'NBI Clearance Renewal', 'type' => DocumentType::NbiClearance, 'days' => 18],
+            ['title' => 'TESDA NC II Competency Certificate', 'type' => DocumentType::Certificate, 'days' => 25],
+            ['title' => 'Fixed-Term Employment Contract', 'type' => DocumentType::EmploymentContract, 'days' => 33],
+            ['title' => 'Barangay & Police Clearance', 'type' => DocumentType::PoliceClearance, 'days' => 42],
+            ['title' => 'Annual Physical Exam Clearance', 'type' => DocumentType::MedicalCertificate, 'days' => 51],
+        ];
+
+        foreach ($demoEmployees as $docIdx => $docEmp) {
+            $docSpec = $expiringDocTypes[$docIdx % count($expiringDocTypes)];
+            EmployeeDocument::withoutGlobalScopes()->updateOrCreate(
+                [
+                    'employee_id' => $docEmp->id,
+                    'title' => $docSpec['title'],
+                ],
+                [
+                    'document_type' => $docSpec['type'],
+                    'issue_date' => now()->subYear(),
+                    'expiry_date' => now()->addDays($docSpec['days']),
+                    'remarks' => 'Presentation demo expiring compliance document.',
+                ]
+            );
+        }
+
+        // Seed 5 Employee Loans across demo employees
+        $loanSpecs = [
+            ['type' => 'SSS Salary Loan', 'ref' => 'DEMO-SSS-001', 'principal' => 20000, 'monthly' => 1000],
+            ['type' => 'Pag-IBIG Calamity Loan', 'ref' => 'DEMO-HDMF-002', 'principal' => 15000, 'monthly' => 750],
+            ['type' => 'Company Cash Advance', 'ref' => 'DEMO-CA-003', 'principal' => 8000, 'monthly' => 1000],
+            ['type' => 'Emergency Medical Loan', 'ref' => 'DEMO-MED-004', 'principal' => 12000, 'monthly' => 1000],
+            ['type' => 'Equipment Assistance Loan', 'ref' => 'DEMO-EQ-005', 'principal' => 10000, 'monthly' => 500],
+        ];
+
+        foreach ($loanSpecs as $loanIdx => $loanSpec) {
+            $loanEmp = $demoEmployees[$loanIdx % count($demoEmployees)] ?? null;
+            if (! $loanEmp) {
+                continue;
+            }
+
+            EmployeeLoan::withoutGlobalScopes()->firstOrCreate(
+                ['reference_number' => $loanSpec['ref']],
+                [
+                    'employee_id' => $loanEmp->id,
+                    'loan_type' => $loanSpec['type'],
+                    'principal_amount' => $loanSpec['principal'],
+                    'term_months' => 12,
+                    'monthly_amortization' => $loanSpec['monthly'],
+                    'amortization_per_cutoff' => $loanSpec['monthly'] / 2,
+                    'balance_remaining' => $loanSpec['principal'] - ($loanSpec['monthly'] * 2),
+                    'start_date' => '2026-10-01',
+                    'end_date' => '2027-09-30',
+                    'status' => 'active',
+                    'notes' => 'Presentation demo active loan.',
+                ]
+            );
+        }
+
+        // Seed 5 Leave Requests (3 upcoming approved + 2 pending) & Leave Credits
         $vl = LeaveType::withoutEntityScope()->where('code', 'VL')->first();
         $sl = LeaveType::withoutEntityScope()->where('code', 'SL')->first();
 
-        if ($primaryEmployee && $vl) {
-            foreach ([(int) now()->year, (int) now()->year + 1] as $yr) {
-                LeaveCredit::withoutGlobalScopes()->firstOrCreate(
-                    [
-                        'employee_id' => $primaryEmployee->id,
-                        'leave_type_id' => $vl->id,
-                        'year' => $yr,
-                    ],
-                    [
-                        'allocated_days' => 15,
-                        'used_days' => 1,
-                        'pending_days' => 0,
-                        'remaining_days' => 14,
-                    ]
-                );
+        foreach ($demoEmployees as $lvIdx => $lvEmp) {
+            foreach ([$vl, $sl] as $lt) {
+                if (! $lt) {
+                    continue;
+                }
+                foreach ([(int) now()->year, (int) now()->year + 1] as $yr) {
+                    LeaveCredit::withoutGlobalScopes()->firstOrCreate(
+                        [
+                            'employee_id' => $lvEmp->id,
+                            'leave_type_id' => $lt->id,
+                            'year' => $yr,
+                        ],
+                        [
+                            'allocated_days' => 15,
+                            'used_days' => $lvIdx < 3 ? 2 : 0,
+                            'pending_days' => $lvIdx >= 3 ? 1 : 0,
+                            'remaining_days' => $lvIdx < 3 ? 13 : 14,
+                        ]
+                    );
+                }
+            }
+        }
+
+        $leaveSpecs = [
+            ['idx' => 0, 'type' => $vl, 'days' => 2, 'offset' => 2, 'status' => RequestStatus::Approved, 'reason' => 'Family errand (Demo Upcoming Approved Leave)'],
+            ['idx' => 1, 'type' => $vl, 'days' => 2, 'offset' => 5, 'status' => RequestStatus::Approved, 'reason' => 'Out-of-town trip (Demo Upcoming Approved Leave)'],
+            ['idx' => 2, 'type' => $sl, 'days' => 1, 'offset' => 8, 'status' => RequestStatus::Approved, 'reason' => 'Scheduled dental check-up (Demo Upcoming Approved Leave)'],
+            ['idx' => 3, 'type' => $sl, 'days' => 1, 'offset' => 3, 'status' => RequestStatus::Pending, 'reason' => 'Medical check-up (Demo Pending Leave)'],
+            ['idx' => 4, 'type' => $vl, 'days' => 2, 'offset' => 12, 'status' => RequestStatus::Pending, 'reason' => 'Personal family matter (Demo Pending Leave)'],
+        ];
+
+        foreach ($leaveSpecs as $spec) {
+            $emp = $demoEmployees[$spec['idx']] ?? null;
+            if (! $emp || ! $spec['type']) {
+                continue;
             }
 
             LeaveRequest::withoutGlobalScopes()->firstOrCreate(
                 [
-                    'employee_id' => $primaryEmployee->id,
-                    'leave_type_id' => $vl->id,
-                    'reason' => 'Family errand (Demo Upcoming Approved Leave)',
+                    'employee_id' => $emp->id,
+                    'leave_type_id' => $spec['type']->id,
+                    'reason' => $spec['reason'],
                 ],
                 [
-                    'start_date' => now()->addDays(2)->toDateString(),
-                    'end_date' => now()->addDays(3)->toDateString(),
-                    'number_of_days' => 2,
-                    'status' => RequestStatus::Approved,
+                    'start_date' => now()->addDays($spec['offset'])->toDateString(),
+                    'end_date' => now()->addDays($spec['offset'] + $spec['days'] - 1)->toDateString(),
+                    'number_of_days' => $spec['days'],
+                    'status' => $spec['status'],
                 ]
             );
         }
 
-        if ($primaryEmployee && $sl) {
-            foreach ([(int) now()->year, (int) now()->year + 1] as $yr) {
-                LeaveCredit::withoutGlobalScopes()->firstOrCreate(
-                    [
-                        'employee_id' => $primaryEmployee->id,
-                        'leave_type_id' => $sl->id,
-                        'year' => $yr,
-                    ],
-                    [
-                        'allocated_days' => 15,
-                        'used_days' => 0,
-                        'pending_days' => 1,
-                        'remaining_days' => 14,
-                    ]
-                );
+        // Seed 5 Overtime Requests (3 Approved + 2 Pending)
+        $otSpecs = [
+            ['idx' => 0, 'offset' => -4, 'hours' => 2.0, 'status' => RequestStatus::Approved, 'purpose' => 'Month-end payroll & report reconciliation (Demo OT)'],
+            ['idx' => 1, 'offset' => -3, 'hours' => 2.5, 'status' => RequestStatus::Approved, 'purpose' => 'Client SLA queue coverage (Demo OT)'],
+            ['idx' => 2, 'offset' => -2, 'hours' => 3.0, 'status' => RequestStatus::Approved, 'purpose' => 'Weekend inventory & closing prep (Demo OT)'],
+            ['idx' => 3, 'offset' => -1, 'hours' => 2.0, 'status' => RequestStatus::Pending, 'purpose' => 'Emission bay equipment calibration (Demo OT)'],
+            ['idx' => 4, 'offset' => 0, 'hours' => 1.5, 'status' => RequestStatus::Pending, 'purpose' => 'TESDA batch encoding support (Demo OT)'],
+        ];
+
+        foreach ($otSpecs as $ot) {
+            $emp = $demoEmployees[$ot['idx']] ?? null;
+            if (! $emp) {
+                continue;
             }
 
-            LeaveRequest::withoutGlobalScopes()->firstOrCreate(
+            OvertimeRequest::withoutGlobalScopes()->firstOrCreate(
                 [
-                    'employee_id' => $primaryEmployee->id,
-                    'leave_type_id' => $sl->id,
-                    'reason' => 'Medical check-up (Demo Pending Leave)',
+                    'employee_id' => $emp->id,
+                    'purpose' => $ot['purpose'],
                 ],
                 [
-                    'start_date' => '2026-12-29',
-                    'end_date' => '2026-12-29',
-                    'number_of_days' => 1,
-                    'status' => RequestStatus::Pending,
+                    'ot_date' => now()->addDays($ot['offset'])->toDateString(),
+                    'start_time' => '17:00:00',
+                    'end_time' => Carbon::parse('17:00:00')->addMinutes((int) ($ot['hours'] * 60))->format('H:i:s'),
+                    'hours_requested' => $ot['hours'],
+                    'status' => $ot['status'],
                 ]
             );
         }
 
-        // Seed 1 computed Payroll Run per entity for December 1-15, 2026 if none exists
+        // Seed at least 5 computed Payroll Runs across entities
         $computationService = app(PayrollComputationService::class);
         foreach ($entities as $entity) {
             if (PayrollRun::withoutGlobalScopes()->where('entity_id', $entity->id)->exists()) {
@@ -392,18 +481,213 @@ class PresentationDemoSeeder extends Seeder
             $computationService->computePayrollRun($run);
         }
 
-        // Seed 1 group-wide Announcement
-        Announcement::withoutGlobalScopes()->firstOrCreate(
-            ['title' => 'Welcome to the KM100 Group Multi-Company HRIS'],
+        $stc = $entities->get('STC');
+        if ($stc && PayrollRun::withoutGlobalScopes()->count() < 5) {
+            $extraRun = PayrollRun::withoutGlobalScopes()->firstOrCreate(
+                [
+                    'entity_id' => $stc->id,
+                    'name' => 'November 16-30, 2026 Regular Cutoff - STC',
+                ],
+                [
+                    'cutoff_start' => '2026-11-16',
+                    'cutoff_end' => '2026-11-30',
+                    'payout_date' => '2026-12-05',
+                    'period_type' => 'second_half',
+                    'year' => 2026,
+                    'month' => 11,
+                    'status' => 'approved',
+                    'notes' => 'Presentation demo prior cutoff run.',
+                ]
+            );
+            $computationService->computePayrollRun($extraRun);
+        }
+
+        // Seed 5 Announcements
+        $announcements = [
+            ['title' => 'Welcome to the KM100 Group Multi-Company HRIS', 'entity_id' => null, 'pinned' => true, 'content' => 'All four operating companies (STC, Knoah Mari, Red Goose, and PETC) are now live on one centralized HRIS platform.'],
+            ['title' => '2027 Annual Medical & NBI Clearance Renewal', 'entity_id' => null, 'pinned' => false, 'content' => 'Employees with upcoming document expirations in the next 60 days are reminded to submit updated clearances to HR.'],
+            ['title' => 'STC TESDA Accreditation Readiness Briefing', 'entity_id' => $entities->get('STC')?->id, 'pinned' => false, 'content' => 'All instructors and assessors are scheduled for a compliance briefing this Friday at 9:00 AM.'],
+            ['title' => 'Red Goose Holiday Peak Shift Schedule', 'entity_id' => $entities->get('REDGOOSE')?->id, 'pinned' => false, 'content' => 'Please check your updated shift assignments under My DTR / Attendance in the Employee Portal.'],
+            ['title' => 'Knoah Mari Q4 Performance Evaluation Window', 'entity_id' => $entities->get('KNOAH')?->id, 'pinned' => false, 'content' => 'Supervisors have completed Q4 KPI reviews. View your final ranking in the Employee Portal.'],
+        ];
+
+        foreach ($announcements as $ann) {
+            Announcement::withoutGlobalScopes()->firstOrCreate(
+                ['title' => $ann['title']],
+                [
+                    'entity_id' => $ann['entity_id'],
+                    'content' => $ann['content'],
+                    'is_pinned' => $ann['pinned'],
+                    'published_at' => now()->subDay(),
+                ]
+            );
+        }
+
+        // Seed 5 Disciplinary Records
+        $discSpecs = [
+            ['case' => 'DEMO-DISC-001', 'idx' => 0, 'cat' => 'Tardiness & Habitual Absenteeism', 'status' => 'Incident Reported', 'sanction' => null, 'points' => 5],
+            ['case' => 'DEMO-DISC-002', 'idx' => 1, 'cat' => 'Failure to Follow SOP', 'status' => 'NTE Issued', 'sanction' => null, 'points' => 10],
+            ['case' => 'DEMO-DISC-003', 'idx' => 2, 'cat' => 'Dress Code & ID Compliance', 'status' => 'Sanction Imposed', 'sanction' => 'Verbal Warning', 'points' => 5],
+            ['case' => 'DEMO-DISC-004', 'idx' => 3, 'cat' => 'Late Submission of Reports', 'status' => 'Sanction Imposed', 'sanction' => 'Written Warning', 'points' => 10],
+            ['case' => 'DEMO-DISC-005', 'idx' => 4, 'cat' => 'Safety Protocol Reminder', 'status' => 'Resolved', 'sanction' => 'Coaching Memo', 'points' => 0],
+        ];
+
+        foreach ($discSpecs as $disc) {
+            $emp = $demoEmployees[$disc['idx']] ?? null;
+            if (! $emp) {
+                continue;
+            }
+
+            DisciplinaryRecord::withoutEntityScope()->firstOrCreate(
+                ['case_number' => $disc['case']],
+                [
+                    'employee_id' => $emp->id,
+                    'entity_id' => $emp->entity_id,
+                    'incident_date' => now()->subDays(15),
+                    'violation_category' => $disc['cat'],
+                    'description' => "Presentation demo disciplinary record for {$disc['cat']}.",
+                    'status' => $disc['status'],
+                    'sanction' => $disc['sanction'],
+                    'penalty_points' => $disc['points'],
+                ]
+            );
+        }
+
+        // Seed 5 Training Programs, Evaluation Period, Evaluations & Top Performers Leaderboard
+        $trainingSpecs = [
+            ['title' => 'DOLE BOSH Safety Officer Orientation', 'cat' => 'Safety', 'entity_id' => null],
+            ['title' => 'TESDA Competency Assessor Workshop', 'cat' => 'Technical', 'entity_id' => $entities->get('STC')?->id],
+            ['title' => 'Customer Excellence & Hospitality Standards', 'cat' => 'Service', 'entity_id' => $entities->get('REDGOOSE')?->id],
+            ['title' => 'Client SLA & Quality Assurance Mastery', 'cat' => 'Operations', 'entity_id' => $entities->get('KNOAH')?->id],
+            ['title' => 'Emission Testing Equipment Calibration & Compliance', 'cat' => 'Technical', 'entity_id' => $entities->get('PETC')?->id],
+        ];
+
+        $trainingPrograms = [];
+        foreach ($trainingSpecs as $tIdx => $tSpec) {
+            $trainingPrograms[] = TrainingProgram::withoutGlobalScopes()->firstOrCreate(
+                ['title' => $tSpec['title']],
+                [
+                    'entity_id' => $tSpec['entity_id'],
+                    'provider' => 'KM100 Internal Academy',
+                    'category' => $tSpec['cat'],
+                    'duration_hours' => 16.0,
+                    'trainer_name' => 'HR Training Team',
+                    'location' => 'Main Training Room',
+                    'start_date' => now()->subDays(30 - ($tIdx * 3))->toDateString(),
+                    'end_date' => now()->subDays(28 - ($tIdx * 3))->toDateString(),
+                    'description' => "Presentation demo training program: {$tSpec['title']}.",
+                ]
+            );
+        }
+
+        $period = EvaluationPeriod::withoutGlobalScopes()->firstOrCreate(
+            ['name' => 'Q4 2026 Group Performance Evaluation'],
             [
                 'entity_id' => null,
-                'content' => 'All four operating companies (STC, Knoah Mari, Red Goose, and PETC) are now live on one centralized HRIS platform. Employees may view their Digital ID, DTR logs, leave balances, and payslips via the Employee Portal.',
-                'is_pinned' => true,
-                'published_at' => now()->subDay(),
+                'period_type' => 'quarterly',
+                'start_date' => '2026-10-01',
+                'end_date' => '2026-12-31',
+                'status' => 'Active',
+                'weight_evaluation' => 50,
+                'weight_attendance' => 20,
+                'weight_training' => 15,
+                'weight_discipline' => 10,
+                'weight_commendations' => 5,
             ]
         );
 
-        // Clear Dashboard chart cache so the updated 7-day trend appears immediately
+        $evalScores = [96, 94, 91, 89, 88, 86];
+        foreach ($demoEmployees as $eIdx => $emp) {
+            $tp = $trainingPrograms[$eIdx % count($trainingPrograms)];
+            TrainingParticipant::firstOrCreate(
+                ['training_program_id' => $tp->id, 'employee_id' => $emp->id],
+                [
+                    'status' => 'Completed',
+                    'certificate_number' => sprintf('DEMO-CERT-2026-%03d', $eIdx + 1),
+                    'certificate_issued_at' => now()->subDays(10),
+                    'certificate_expiry_date' => now()->addYears(2),
+                    'score_rating' => $evalScores[$eIdx] ?? 90,
+                ]
+            );
+
+            PerformanceEvaluation::withoutGlobalScopes()->firstOrCreate(
+                [
+                    'evaluation_period_id' => $period->id,
+                    'employee_id' => $emp->id,
+                    'evaluator_id' => $issuer?->id ?? $portalUser->id,
+                ],
+                [
+                    'evaluator_role' => 'supervisor',
+                    'evaluation_type' => 'regular_kpi',
+                    'score' => $evalScores[$eIdx] ?? 90,
+                    'strengths' => 'Reliable attendance, strong execution, and positive teamwork.',
+                    'improvements' => 'Continue cross-training on operational workflows.',
+                    'supervisor_comments' => 'Meets and exceeds Q4 KPI targets.',
+                    'status' => 'Approved',
+                ]
+            );
+        }
+
+        app(PerformanceRankingService::class)->computePeriodRankings($period);
+
+        // Seed 5 Job Postings & 5 Job Applicants
+        $jobSpecs = [
+            ['title' => 'Technical Instructor (NC II)', 'code' => 'STC', 'salary' => '₱30,000 — ₱38,000'],
+            ['title' => 'Operations Coordinator', 'code' => 'KNOAH', 'salary' => '₱26,000 — ₱32,000'],
+            ['title' => 'Front of House Supervisor', 'code' => 'REDGOOSE', 'salary' => '₱28,000 — ₱35,000'],
+            ['title' => 'Licensed Emission Technician', 'code' => 'PETC', 'salary' => '₱24,000 — ₱29,000'],
+            ['title' => 'HR & Payroll Specialist', 'code' => 'STC', 'salary' => '₱32,000 — ₱40,000'],
+        ];
+
+        $postings = [];
+        foreach ($jobSpecs as $jSpec) {
+            $ent = $entities->get($jSpec['code']) ?? $entities->first();
+            $postings[] = JobPosting::withoutGlobalScopes()->firstOrCreate(
+                ['title' => $jSpec['title']],
+                [
+                    'entity_id' => $ent->id,
+                    'department_id' => Department::withoutEntityScope()->where('entity_id', $ent->id)->value('id'),
+                    'position_id' => Position::withoutEntityScope()->where('entity_id', $ent->id)->value('id'),
+                    'employment_type' => 'Full-Time',
+                    'openings_count' => 2,
+                    'description' => "<p>Full-time opening for {$jSpec['title']}.</p>",
+                    'requirements' => '<p>Relevant experience and strong communication skills.</p>',
+                    'salary_range' => $jSpec['salary'],
+                    'status' => 'Open',
+                    'posted_at' => now()->subDays(10),
+                    'closing_date' => now()->addDays(20),
+                ]
+            );
+        }
+
+        $applicantSpecs = [
+            ['email' => 'demo.applicant1@example.com', 'first' => 'Gabriel', 'last' => 'Navarro', 'stage' => ApplicantStage::Applied],
+            ['email' => 'demo.applicant2@example.com', 'first' => 'Clarisse', 'last' => 'Tolentino', 'stage' => ApplicantStage::Screening],
+            ['email' => 'demo.applicant3@example.com', 'first' => 'kenneth.dizon@example.com', 'last' => 'Dizon', 'stage' => ApplicantStage::Interview],
+            ['email' => 'demo.applicant4@example.com', 'first' => 'Samantha', 'last' => 'Aquino', 'stage' => ApplicantStage::JobOffer],
+            ['email' => 'demo.applicant5@example.com', 'first' => 'Jerome', 'last' => 'Pascual', 'stage' => ApplicantStage::Hired],
+        ];
+
+        foreach ($applicantSpecs as $aIdx => $aSpec) {
+            $posting = $postings[$aIdx % count($postings)];
+            JobApplicant::withoutGlobalScopes()->firstOrCreate(
+                ['email' => $aSpec['email']],
+                [
+                    'job_posting_id' => $posting->id,
+                    'entity_id' => $posting->entity_id,
+                    'first_name' => ucfirst($aSpec['first'] === 'kenneth.dizon@example.com' ? 'Kenneth' : $aSpec['first']),
+                    'middle_name' => 'Santos',
+                    'last_name' => $aSpec['last'],
+                    'contact_number' => '+63 917 555 020'.($aIdx + 1),
+                    'stage' => $aSpec['stage'],
+                    'rating' => 4,
+                    'interview_notes' => 'Presentation demo job applicant.',
+                    'expected_salary' => 30000.00,
+                ]
+            );
+        }
+
+        // Clear Dashboard chart & widget caches so all updated widgets appear immediately
         Cache::forget('hris.widget.attendance_chart.all');
         foreach ($entities as $entity) {
             Cache::forget('hris.widget.attendance_chart.'.$entity->code);
