@@ -226,11 +226,23 @@ class PresentationDemoSeeder extends Seeder
                 );
             }
 
-            // Seed DTRs across the last 7 days so the Dashboard chart clearly shows 3 Present, 2 Absent, 1 Tardy/Late
+            // Seed DTRs across the last 7 days with natural daily variation (ending with 3 Present, 2 Absent, 1 Tardy/Late today)
+            // Matrix per dayOffset (6..0) => [presentCount, lateCount] (remaining of 6 are absent)
+            $dailyMix = [
+                6 => [4, 1], // 4 present, 1 late, 1 absent
+                5 => [5, 1], // 5 present, 1 late, 0 absent
+                4 => [3, 2], // 3 present, 2 late, 1 absent
+                3 => [4, 0], // 4 present, 0 late, 2 absent
+                2 => [2, 1], // 2 present, 1 late, 3 absent
+                1 => [4, 1], // 4 present, 1 late, 1 absent
+                0 => [3, 1], // 3 present, 1 late, 2 absent (today)
+            ];
+
             for ($dayOffset = 6; $dayOffset >= 0; $dayOffset--) {
                 $date = now()->subDays($dayOffset)->toDateString();
+                [$presentCount, $lateCount] = $dailyMix[$dayOffset];
 
-                if ($idx < 3) {
+                if ($idx < $presentCount) {
                     $attributes = [
                         'entity_id' => $employee->entity_id,
                         'time_in' => Carbon::parse("{$date} 07:55:00"),
@@ -243,20 +255,7 @@ class PresentationDemoSeeder extends Seeder
                         'source' => 'qr_kiosk',
                         'remarks' => 'Presentation demo present log',
                     ];
-                } elseif ($idx < 5) {
-                    $attributes = [
-                        'entity_id' => $employee->entity_id,
-                        'time_in' => null,
-                        'time_out' => null,
-                        'regular_hours' => 0,
-                        'late_minutes' => 0,
-                        'undertime_minutes' => 0,
-                        'overtime_hours' => 0,
-                        'status' => AttendanceStatus::Absent->value,
-                        'source' => 'system',
-                        'remarks' => 'Presentation demo absent log',
-                    ];
-                } else {
+                } elseif ($idx < ($presentCount + $lateCount)) {
                     $attributes = [
                         'entity_id' => $employee->entity_id,
                         'time_in' => Carbon::parse("{$date} 08:25:00"),
@@ -268,6 +267,19 @@ class PresentationDemoSeeder extends Seeder
                         'status' => AttendanceStatus::Late->value,
                         'source' => 'qr_kiosk',
                         'remarks' => 'Presentation demo tardy/late log',
+                    ];
+                } else {
+                    $attributes = [
+                        'entity_id' => $employee->entity_id,
+                        'time_in' => null,
+                        'time_out' => null,
+                        'regular_hours' => 0,
+                        'late_minutes' => 0,
+                        'undertime_minutes' => 0,
+                        'overtime_hours' => 0,
+                        'status' => AttendanceStatus::Absent->value,
+                        'source' => 'system',
+                        'remarks' => 'Presentation demo absent log',
                     ];
                 }
 
