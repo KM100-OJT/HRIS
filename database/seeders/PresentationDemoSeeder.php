@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\CivilStatus;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
@@ -20,10 +21,10 @@ use App\Models\SalaryAllowance;
 use App\Models\SalaryStructure;
 use App\Models\User;
 use App\Models\WorkSchedule;
-use App\Services\AttendanceService;
 use App\Services\EmployeeIdCardService;
 use App\Services\PayrollComputationService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class PresentationDemoSeeder extends Seeder
@@ -105,13 +106,38 @@ class PresentationDemoSeeder extends Seeder
                 'salary' => 25000.00,
                 'address' => 'Halang, Calamba, Laguna',
             ],
+            [
+                'entity_code' => 'STC',
+                'employee_number' => 'DEMO-STC-002',
+                'email' => 'demo.stc2@km100group.ph',
+                'user_id' => null,
+                'first_name' => 'Rafael',
+                'middle_name' => 'Tan',
+                'last_name' => 'Diaz',
+                'sex' => Gender::Male,
+                'birthdate' => '1995-02-18',
+                'salary' => 27000.00,
+                'address' => 'Cubao, Quezon City',
+            ],
+            [
+                'entity_code' => 'REDGOOSE',
+                'employee_number' => 'DEMO-RG-002',
+                'email' => 'demo.redgoose2@km100group.ph',
+                'user_id' => null,
+                'first_name' => 'Bianca',
+                'middle_name' => 'Lopez',
+                'last_name' => 'Soriano',
+                'sex' => Gender::Female,
+                'birthdate' => '1997-07-09',
+                'salary' => 24000.00,
+                'address' => 'BGC, Taguig City',
+            ],
         ];
 
         $idCardService = app(EmployeeIdCardService::class);
-        $attendanceService = app(AttendanceService::class);
         $demoEmployees = [];
 
-        foreach ($demoProfiles as $profile) {
+        foreach ($demoProfiles as $idx => $profile) {
             $entity = $entities->get($profile['entity_code']);
             if (! $entity) {
                 continue;
@@ -198,25 +224,57 @@ class PresentationDemoSeeder extends Seeder
                 );
             }
 
-            // Seed DTRs across the last 7 days so the Dashboard "Attendance & Tardiness Trend (Last 7 Days)" is populated
-            $sampleDates = [
-                [now()->subDays(6)->toDateString(), '07:55:00', '17:05:00'],
-                [now()->subDays(5)->toDateString(), '08:20:00', '17:00:00'], // 20 mins late
-                [now()->subDays(4)->toDateString(), '07:58:00', '19:00:00'], // 2 hrs overtime
-                [now()->subDays(3)->toDateString(), '08:00:00', '17:02:00'],
-                [now()->subDays(2)->toDateString(), '08:25:00', '17:00:00'], // 25 mins late
-                [now()->subDays(1)->toDateString(), '07:56:00', '17:05:00'],
-                [now()->toDateString(), '07:59:00', '17:00:00'],
-            ];
+            // Seed DTRs across the last 7 days so the Dashboard chart clearly shows 3 Present, 2 Absent, 1 Tardy/Late
+            for ($dayOffset = 6; $dayOffset >= 0; $dayOffset--) {
+                $date = now()->subDays($dayOffset)->toDateString();
 
-            foreach ($sampleDates as [$date, $in, $out]) {
-                $attendanceService->computeAttendance(
-                    employee: $employee,
-                    date: $date,
-                    timeIn: $in,
-                    timeOut: $out,
-                    source: 'qr_kiosk',
-                    remarks: 'Presentation demo attendance log'
+                if ($idx < 3) {
+                    $attributes = [
+                        'entity_id' => $employee->entity_id,
+                        'time_in' => Carbon::parse("{$date} 07:55:00"),
+                        'time_out' => Carbon::parse("{$date} 17:02:00"),
+                        'hours_worked' => 8.0,
+                        'late_minutes' => 0,
+                        'undertime_minutes' => 0,
+                        'overtime_minutes' => 0,
+                        'status' => AttendanceStatus::Present->value,
+                        'source' => 'qr_kiosk',
+                        'remarks' => 'Presentation demo present log',
+                    ];
+                } elseif ($idx < 5) {
+                    $attributes = [
+                        'entity_id' => $employee->entity_id,
+                        'time_in' => null,
+                        'time_out' => null,
+                        'hours_worked' => 0,
+                        'late_minutes' => 0,
+                        'undertime_minutes' => 0,
+                        'overtime_minutes' => 0,
+                        'status' => AttendanceStatus::Absent->value,
+                        'source' => 'system',
+                        'remarks' => 'Presentation demo absent log',
+                    ];
+                } else {
+                    $attributes = [
+                        'entity_id' => $employee->entity_id,
+                        'time_in' => Carbon::parse("{$date} 08:25:00"),
+                        'time_out' => Carbon::parse("{$date} 17:00:00"),
+                        'hours_worked' => 7.58,
+                        'late_minutes' => 25,
+                        'undertime_minutes' => 0,
+                        'overtime_minutes' => 0,
+                        'status' => AttendanceStatus::Late->value,
+                        'source' => 'qr_kiosk',
+                        'remarks' => 'Presentation demo tardy/late log',
+                    ];
+                }
+
+                DailyTimeRecord::withoutGlobalScopes()->updateOrCreate(
+                    [
+                        'employee_id' => $employee->id,
+                        'record_date' => $date,
+                    ],
+                    $attributes
                 );
             }
         }
@@ -323,5 +381,11 @@ class PresentationDemoSeeder extends Seeder
                 'published_at' => now()->subDay(),
             ]
         );
+
+        // Clear Dashboard chart cache so the updated 7-day trend appears immediately
+        Cache::forget('hris.widget.attendance_chart.all');
+        foreach ($entities as $entity) {
+            Cache::forget('hris.widget.attendance_chart.'.$entity->code);
+        }
     }
 }
