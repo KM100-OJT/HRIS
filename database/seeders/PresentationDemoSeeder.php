@@ -9,6 +9,7 @@ use App\Enums\Gender;
 use App\Enums\RequestStatus;
 use App\Enums\RoleName;
 use App\Models\Announcement;
+use App\Models\DailyTimeRecord;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
