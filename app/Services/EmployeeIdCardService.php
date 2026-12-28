@@ -252,20 +252,46 @@ class EmployeeIdCardService
         }
 
         if (filled($employee->photo_path)) {
-            $path = ltrim((string) $employee->photo_path, '/');
-
-            if (Storage::disk('public')->exists($path)) {
-                return asset('storage/'.$path);
-            }
+            return $this->hydratePublicMediaUrl($employee->photo_path, $employee->photo_data);
         }
 
-        return null;
+        return filled($employee->photo_data) ? $employee->photo_data : null;
     }
 
     public function signatureUrl(Employee $employee): ?string
     {
         if (filled($employee->signature_path)) {
-            return asset('storage/'.ltrim((string) $employee->signature_path, '/'));
+            return $this->hydratePublicMediaUrl($employee->signature_path, $employee->signature_data)
+                ?? asset('storage/'.ltrim((string) $employee->signature_path, '/'));
+        }
+
+        return filled($employee->signature_data) ? $employee->signature_data : null;
+    }
+
+    private function hydratePublicMediaUrl(string $path, ?string $dataUri): ?string
+    {
+        $normalized = ltrim($path, '/');
+        $disk = Storage::disk('public');
+
+        if ($disk->exists($normalized)) {
+            return asset('storage/'.$normalized);
+        }
+
+        if (filled($dataUri) && str_starts_with($dataUri, 'data:image/') && str_contains($dataUri, ';base64,')) {
+            $encoded = substr($dataUri, strpos($dataUri, ';base64,') + 8);
+            $binary = base64_decode($encoded, true);
+
+            if ($binary !== false && $binary !== '') {
+                try {
+                    if ($disk->put($normalized, $binary)) {
+                        return asset('storage/'.$normalized);
+                    }
+                } catch (\Throwable) {
+                    // Fall back to the inline data URI if the filesystem is read-only.
+                }
+
+                return $dataUri;
+            }
         }
 
         return null;

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -50,7 +51,9 @@ class Employee extends Model implements HasMedia
         'residential_address',
         'permanent_address',
         'photo_path',
+        'photo_data',
         'signature_path',
+        'signature_data',
         'tin',
         'sss_number',
         'philhealth_number',
@@ -71,6 +74,11 @@ class Employee extends Model implements HasMedia
         'separation_reason',
         'clearance_completed',
         'final_pay_status',
+    ];
+
+    protected $hidden = [
+        'photo_data',
+        'signature_data',
     ];
 
     protected function casts(): array
@@ -464,6 +472,46 @@ class Employee extends Model implements HasMedia
                 $employee->qr_token = 'KM100-'.Str::upper(Str::random(24));
             }
         });
+
+        static::saving(function (Employee $employee): void {
+            if ($employee->isDirty('photo_path')) {
+                $employee->photo_data = self::encodePublicFileToDataUri($employee->photo_path);
+            }
+
+            if ($employee->isDirty('signature_path')) {
+                $employee->signature_data = self::encodePublicFileToDataUri($employee->signature_path);
+            }
+        });
+    }
+
+    private static function encodePublicFileToDataUri(?string $path): ?string
+    {
+        if (blank($path)) {
+            return null;
+        }
+
+        $normalized = ltrim((string) $path, '/');
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($normalized)) {
+            return null;
+        }
+
+        $contents = $disk->get($normalized);
+        if (! is_string($contents) || $contents === '' || strlen($contents) > 2_500_000) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+        $mime = match ($ext) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            default => 'image/jpeg',
+        };
+
+        return 'data:'.$mime.';base64,'.base64_encode($contents);
     }
 
     /**

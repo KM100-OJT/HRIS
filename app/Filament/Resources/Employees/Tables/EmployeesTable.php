@@ -13,6 +13,7 @@ use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\User;
 use App\Models\WorkSchedule;
+use App\Services\EmployeeIdCardService;
 use App\Services\EntityContextService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -51,6 +52,7 @@ class EmployeesTable
                 ImageColumn::make('photo_path')
                     ->label('Photo')
                     ->disk('public')
+                    ->state(fn (Employee $record): ?string => app(EmployeeIdCardService::class)->photoUrl($record))
                     ->circular(),
                 TextColumn::make('full_name')
                     ->label('Full Name')
