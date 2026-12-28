@@ -245,12 +245,12 @@ class PresentationDemoSeeder extends Seeder
                 [
                     'employee_id' => $primaryEmployee->id,
                     'leave_type_id' => $vl->id,
-                    'start_date' => '2026-12-10',
+                    'reason' => 'Family errand (Demo Approved Leave)',
                 ],
                 [
+                    'start_date' => '2026-12-10',
                     'end_date' => '2026-12-10',
                     'number_of_days' => 1,
-                    'reason' => 'Family errand (Demo Approved Leave)',
                     'status' => RequestStatus::Approved,
                 ]
             );
@@ -277,12 +277,12 @@ class PresentationDemoSeeder extends Seeder
                 [
                     'employee_id' => $primaryEmployee->id,
                     'leave_type_id' => $sl->id,
-                    'start_date' => '2026-12-29',
+                    'reason' => 'Medical check-up (Demo Pending Leave)',
                 ],
                 [
+                    'start_date' => '2026-12-29',
                     'end_date' => '2026-12-29',
                     'number_of_days' => 1,
-                    'reason' => 'Medical check-up (Demo Pending Leave)',
                     'status' => RequestStatus::Pending,
                 ]
             );
