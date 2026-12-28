@@ -25,7 +25,11 @@ class LeaveRequestsTable
     {
         return $table
             ->columns([
-                TextColumn::make('employee.full_name')->label('Employee')->searchable()->sortable()->weight('bold'),
+                TextColumn::make('employee.full_name')
+                    ->label('Employee')
+                    ->searchable(['first_name', 'last_name'])
+                    ->sortable(['last_name', 'first_name'])
+                    ->weight('bold'),
                 TextColumn::make('employee.entity.short_name')
                     ->label('Entity')
                     ->sortable()
