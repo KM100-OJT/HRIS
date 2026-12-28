@@ -103,8 +103,13 @@ class PayrollComputationService
                 ->get();
 
             $amortizeLoans = $this->shouldAmortizeLoans($lockedRun);
+            $item = $this->computeFromContext($lockedRun, $employee, $dtrs, $amortizeLoans);
 
-            return $this->computeFromContext($lockedRun, $employee, $dtrs, $amortizeLoans);
+            if ($amortizeLoans) {
+                $lockedRun->update(['loans_amortized' => true]);
+            }
+
+            return $item;
         });
     }
 

@@ -45,7 +45,8 @@ class ProductionSeeder extends Seeder
         $this->seedInitialAccounts();
 
         if (
-            Employee::withoutGlobalScopes()->where('employee_number', 'like', 'DEMO-%')->doesntExist()
+            filter_var(env('SEED_DEMO_DATA', false), FILTER_VALIDATE_BOOLEAN)
+            && Employee::withoutGlobalScopes()->where('employee_number', 'like', 'DEMO-%')->doesntExist()
             && Employee::withoutGlobalScopes()->count() <= 2
         ) {
             $this->call(PresentationDemoSeeder::class);

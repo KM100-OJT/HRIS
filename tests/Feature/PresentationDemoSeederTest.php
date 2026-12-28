@@ -28,6 +28,7 @@ class PresentationDemoSeederTest extends TestCase
         $owner->assignRole(RoleName::Owner->value);
 
         $this->seed(ProductionSeeder::class);
+        $this->seed(PresentationDemoSeeder::class);
 
         // Run a second time to verify idempotency
         $this->seed(PresentationDemoSeeder::class);

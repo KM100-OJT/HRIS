@@ -120,7 +120,7 @@ class Phase2ServicesAndOwnerGuardsTest extends TestCase
 
         $this->assertEquals(30000.00, (float) $monthlyItem->basic_pay_earned);
         $this->assertEquals(15000.00, (float) $semiMonthlyItem->basic_pay_earned);
-        $this->assertFalse((bool) $run->fresh()->loans_amortized);
+        $this->assertTrue((bool) $run->fresh()->loans_amortized);
     }
 
     public function test_thirteenth_month_includes_resigned_with_earnings_and_never_fabricates_default(): void
