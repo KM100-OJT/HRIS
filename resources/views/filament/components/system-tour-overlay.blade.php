@@ -25,9 +25,9 @@
             'path' => '/admin',
             'url' => url('/admin'),
             'selector' => '#km100-entity-switcher',
-            'cue' => 'Click the Company Switcher dropdown and point to the User Menu beside it.',
+            'unionSelectors' => ['#km100-entity-switcher', '.fi-user-menu'],
             'points' => [
-                'One unified login routes users by role: Owner (full access), HR Admin (operations only), Employee (/portal), and Attendance Kiosk.',
+                'One unified login routes users by role (User Menu): Owner (full access), HR Admin (operations only), Employee (/portal), and Attendance Kiosk.',
                 'This Company Switcher toggles between All Operating Businesses and any single entity.',
                 'Picking Red Goose or STC instantly scopes all tables, KPIs, charts, and brand theme to that company.',
             ],
@@ -124,16 +124,27 @@
         ],
         [
             'number' => 9,
-            'title' => 'System & Compliance + Employee Portal & Closing',
-            'duration' => '35 sec',
+            'title' => 'System & Compliance (Reports Center & Audit Logs)',
+            'duration' => '25 sec',
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
             'selector' => 'a[href$="/admin/reports-center"]',
             'highlightGroup' => true,
-            'cue' => 'Show Reports Center exports, mention Owner-only Audit Logs/Settings, and /portal.',
             'points' => [
-                'System & Compliance: Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization (Excel/PDF); Audit Logs, Users/Roles, and Settings are Owner-only.',
-                'Employee Portal (/portal): employees view their own Digital QR ID, DTR logs, Leave Balances, Payslips, and Rankings.',
+                'Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization in Excel or PDF.',
+                'Activity Audit Logs record system actions and are strictly restricted to the Owner role (along with Users, Roles, and Settings).',
+            ],
+        ],
+        [
+            'number' => 10,
+            'title' => 'Employee Self-Service Portal & Closing',
+            'duration' => '30 sec',
+            'path' => '/admin',
+            'url' => url('/admin'),
+            'selector' => '.fi-user-menu',
+            'points' => [
+                'From the User Menu (or /portal), employees view their own Digital QR ID, DTR logs, Leave Balances, Payslips, and Rankings.',
+                'Eliminates manual follow-ups with HR for payslip copies or leave balances.',
                 'That completes my Multi-Company HRIS—thank you, and I am now open for your questions.',
             ],
         ],
@@ -285,15 +296,31 @@
                     }
                 }
 
-                if (el) {
-                    const initialRect = el.getBoundingClientRect();
-                    if (allowScroll && (initialRect.top < 64 || initialRect.bottom > vh - 32)) {
+                let rect = null;
+                if (Array.isArray(step.unionSelectors) && step.unionSelectors.length > 0) {
+                    const rects = step.unionSelectors
+                        .map((sel) => document.querySelector(sel))
+                        .filter((node) => node)
+                        .map((node) => node.getBoundingClientRect())
+                        .filter((r) => r.width > 0 && r.height > 0);
+                    if (rects.length > 0) {
+                        const top = Math.min(...rects.map((r) => r.top));
+                        const left = Math.min(...rects.map((r) => r.left));
+                        const right = Math.max(...rects.map((r) => r.right));
+                        const bottom = Math.max(...rects.map((r) => r.bottom));
+                        rect = { top, left, right, bottom, width: right - left, height: bottom - top };
+                    }
+                }
+
+                if (el || rect) {
+                    const initialRect = rect || el.getBoundingClientRect();
+                    if (allowScroll && el && (initialRect.top < 64 || initialRect.bottom > vh - 32)) {
                         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         setTimeout(() => this.position(false), 260);
                         return;
                     }
 
-                    const rect = el.getBoundingClientRect();
+                    rect = rect || el.getBoundingClientRect();
                     const isHuge = rect.height > vh * 0.68 && rect.width > vw * 0.55;
 
                     if (!isHuge) {
