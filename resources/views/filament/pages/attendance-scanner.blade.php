@@ -438,15 +438,23 @@
                     <div
                         x-show="cameraActive"
                         x-cloak
-                        class="km-camera-frame relative w-full min-h-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700"
-                        style="aspect-ratio: 4 / 3;"
+                        class="km-camera-frame relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 shadow-inner dark:border-zinc-700"
                     >
-                        <video x-ref="cameraVideo" playsinline muted autoplay class="h-full w-full object-cover"></video>
+                        <video x-ref="cameraVideo" playsinline muted autoplay class="block h-full w-full scale-x-[-1] object-cover"></video>
+
+                        {{-- Darkened vignette + crisp corner reticle --}}
                         <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                            <div class="km-qr-reticle" style="width: 190px; height: 190px; border-radius: 1rem; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);"></div>
+                            <div class="relative h-40 w-40 sm:h-44 sm:w-44 rounded-2xl" style="box-shadow: 0 0 0 9999px rgba(9, 9, 11, 0.42);">
+                                <span class="absolute left-0 top-0 h-6 w-6 rounded-tl-xl border-l-3 border-t-3 border-white"></span>
+                                <span class="absolute right-0 top-0 h-6 w-6 rounded-tr-xl border-r-3 border-t-3 border-white"></span>
+                                <span class="absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-3 border-l-3 border-white"></span>
+                                <span class="absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-3 border-r-3 border-white"></span>
+                                <span class="absolute inset-x-3 top-1/2 h-0.5 -translate-y-1/2 animate-pulse rounded-full bg-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+                            </div>
                         </div>
-                        <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
-                            Hold QR ID inside the frame
+
+                        <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-950/75 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+                            Align QR badge inside the corners
                         </span>
                     </div>
 
