@@ -44,17 +44,17 @@ class EntitiesTable
                 TextColumn::make('departments_count')
                     ->label('Departments')
                     ->numeric()
-                    ->alignEnd()
+                    ->alignCenter()
                     ->sortable(),
                 TextColumn::make('positions_count')
                     ->label('Positions')
                     ->numeric()
-                    ->alignEnd()
+                    ->alignCenter()
                     ->sortable(),
                 TextColumn::make('users_count')
                     ->label('Accounts')
                     ->numeric()
-                    ->alignEnd()
+                    ->alignCenter()
                     ->sortable(),
                 TextColumn::make('tin_masked')
                     ->label('BIR TIN')
@@ -63,6 +63,7 @@ class EntitiesTable
                 IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean()
+                    ->alignCenter()
                     ->sortable(),
                 TextColumn::make('updated_at')
                     ->label('Last Updated')
