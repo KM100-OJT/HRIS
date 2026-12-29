@@ -81,8 +81,12 @@ class AdminPanelProvider extends PanelProvider
                     ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->employeeProfile() !== null),
             ])
             ->renderHook(
+                PanelsRenderHook::TOPBAR_START,
+                fn (): string => Blade::render('@include(\'filament.components.system-tour-trigger\')'),
+            )
+            ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
-                fn (): string => Blade::render('@include(\'filament.components.system-tour-trigger\')@livewire(\'entity-switcher\')'),
+                fn (): string => Blade::render('@livewire(\'entity-switcher\')'),
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
