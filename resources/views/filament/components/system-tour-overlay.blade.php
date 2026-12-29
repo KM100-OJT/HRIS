@@ -3,6 +3,14 @@
     $canUseTour = $user instanceof \App\Models\User
         && $user->hasAnyRole([\App\Enums\RoleName::Owner->value, \App\Enums\RoleName::HrAdmin->value]);
 
+    // Sidebar link helper (scoped to the sidebar so page breadcrumbs never match).
+    $nav = fn (string $path): string => '.fi-sidebar-nav a[href$="'.$path.'"]';
+
+    // Dashboard widget helper: finds a widget/section by its visible heading text.
+    $widget = fn (string $text): array => ['text' => $text, 'closest' => '.fi-section, .fi-wi-widget'];
+
+    $brand = '.fi-topbar a[href$="/admin"], .fi-sidebar-header';
+
     $tourSteps = [
         [
             'number' => 1,
@@ -10,11 +18,24 @@
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => '.fi-sidebar-nav a[href$="/admin"]',
             'points' => [
-                'I built one centralized, live-hosted HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
-                'The Dashboard gives a real-time overview: 4 live KPI cards, Headcount by Entity, and Expiring Documents (Next 60 Days).',
-                'Below are Attendance & Tardiness Trends, Monthly Payroll & Labor Cost Charts, Upcoming Leaves, and the Top Performers Leaderboard.',
+                [
+                    'text' => 'I built one centralized, live-hosted HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
+                    'targets' => [$brand, $widget('Headcount & Structure')],
+                ],
+                [
+                    'text' => 'The Dashboard gives a real-time overview: 4 live KPI cards, Headcount by Entity, and Expiring Documents (Next 60 Days).',
+                    'targets' => ['.fi-wi-stats-overview', $widget('Headcount & Structure'), $widget('Expiring Employee Documents')],
+                ],
+                [
+                    'text' => 'Below are Attendance & Tardiness Trends, Monthly Payroll & Labor Cost Charts, Upcoming Leaves, and the Top Performers Leaderboard.',
+                    'targets' => [
+                        $widget('Attendance & Tardiness Trend'),
+                        $widget('Monthly Payroll & Labor Cost'),
+                        $widget('Upcoming Employee Leaves'),
+                        $widget('Top Performers Leaderboard'),
+                    ],
+                ],
             ],
         ],
         [
@@ -23,12 +44,19 @@
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => '#km100-entity-switcher',
-            'unionSelectors' => ['#km100-entity-switcher', '.fi-user-menu'],
             'points' => [
-                'One unified login routes users by role (User Menu): Owner (full access), HR Admin (operations only), Employee (/portal), and Attendance Kiosk.',
-                'This Company Switcher toggles between All Operating Businesses and any single entity.',
-                'Picking Red Goose or STC instantly scopes all tables, KPIs, charts, and brand theme to that company.',
+                [
+                    'text' => 'One unified login routes users by role (see the User Menu): Owner (full access), HR Admin (operations only), Employee (/portal), and Attendance Kiosk.',
+                    'targets' => ['.fi-user-menu'],
+                ],
+                [
+                    'text' => 'This Company Switcher toggles between All Operating Businesses and any single entity.',
+                    'targets' => ['#km100-entity-switcher'],
+                ],
+                [
+                    'text' => 'Picking Red Goose or STC instantly scopes all tables, KPIs, charts, and the brand theme to that company.',
+                    'targets' => ['#km100-entity-switcher', $brand, '.fi-wi-stats-overview'],
+                ],
             ],
         ],
         [
@@ -37,13 +65,19 @@
             'duration' => '45 sec',
             'path' => '/admin/employees',
             'url' => url('/admin/employees'),
-            'selector' => 'a[href$="/admin/employees"]',
-            'highlightGroup' => true,
-            'cue' => 'Show Employees (7 tabs), then click Issued IDs, Announcements, or Disciplinary Records in Core HR.',
             'points' => [
-                'Employees: complete 201 files in 7 tabs (Personal, Employment, Gov IDs AES-256 encrypted, Contacts & Background, 201 Files, Movements & Exit, Portal) + Excel export.',
-                'Issued IDs: generates CR80 QR ID cards with Print PDF and instant Revoke for lost/resigned cards.',
-                'Announcements & Disciplinary Records: broadcast company/group updates to /portal and log confidential NTEs/warnings.',
+                [
+                    'text' => 'Employees: complete 201 files in 7 tabs (Personal, Employment, Gov IDs AES-256 encrypted, Contacts & Background, 201 Files, Movements & Exit, Portal) + Excel export.',
+                    'targets' => [$nav('/admin/employees'), ['text' => 'Export to Excel', 'closest' => 'button, a']],
+                ],
+                [
+                    'text' => 'Issued IDs: generates CR80 QR ID cards with Print PDF and instant Revoke for lost or resigned cards.',
+                    'targets' => [$nav('/admin/issued-ids')],
+                ],
+                [
+                    'text' => 'Announcements & Disciplinary Records: broadcast company or group updates to /portal and log confidential NTEs and warnings.',
+                    'targets' => [$nav('/admin/announcements'), $nav('/admin/disciplinary-records')],
+                ],
             ],
         ],
         [
@@ -52,13 +86,19 @@
             'duration' => '25 sec',
             'path' => '/admin/entities',
             'url' => url('/admin/entities'),
-            'selector' => 'a[href$="/admin/entities"]',
-            'highlightGroup' => true,
-            'cue' => 'Show the Organization group in the sidebar: Entities, Departments, and Positions.',
             'points' => [
-                'Organization includes Entities, Departments, and Positions.',
-                'Entities (shown here) store each company\'s logo, corporate profile, TIN, and government employer numbers.',
-                'Departments and Positions are scoped per company so every employee is assigned cleanly.',
+                [
+                    'text' => 'Organization includes Entities, Departments, and Positions.',
+                    'targets' => [$nav('/admin/entities'), $nav('/admin/departments'), $nav('/admin/positions')],
+                ],
+                [
+                    'text' => 'Entities (shown here) store each company\'s logo, corporate profile, TIN, and government employer numbers.',
+                    'targets' => [$nav('/admin/entities'), '.fi-ta-ctn'],
+                ],
+                [
+                    'text' => 'Departments and Positions are scoped per company so every employee is assigned cleanly.',
+                    'targets' => [$nav('/admin/departments'), $nav('/admin/positions')],
+                ],
             ],
         ],
         [
@@ -67,13 +107,27 @@
             'duration' => '45 sec',
             'path' => '/admin/attendance',
             'url' => url('/admin/attendance'),
-            'selector' => 'a[href$="/admin/attendance"]',
-            'highlightGroup' => true,
-            'cue' => 'Demo the QR Scanner / Camera here, then mention Leave Requests, Leave Credits, and Overtime.',
             'points' => [
-                'QR Attendance: employees scan via USB scanner or 16:9 webcam; 1st scan = Time-In, 2nd scan (after 60s) = Time-Out, auto-computing late, undertime, and OT.',
-                'Schedules & Holidays: interactive shift calendar per employee plus Philippine holiday rules.',
-                'Leave Requests, Credits & Overtime: Paid leaves check Leave Credits; Unpaid leaves deduct in payroll; approved OT flows into pay.',
+                [
+                    'text' => 'QR Attendance: employees scan via USB scanner or webcam; 1st scan = Time-In, 2nd scan (after 60s) = Time-Out, auto-computing late, undertime, and OT.',
+                    'targets' => [
+                        $nav('/admin/attendance'),
+                        ['text' => 'QR Attendance Scanner Station', 'closest' => '.rounded-2xl'],
+                        ['text' => 'QR Camera Scanner', 'closest' => '.rounded-2xl'],
+                    ],
+                ],
+                [
+                    'text' => 'The Attendance Log below lists every scan with Time In, Time Out, Late, Hours, and Status; Work Schedules and Holidays drive the computation.',
+                    'targets' => [
+                        ['text' => 'Attendance Log', 'closest' => '.rounded-2xl'],
+                        $nav('/admin/work-schedules'),
+                        $nav('/admin/holidays'),
+                    ],
+                ],
+                [
+                    'text' => 'Leave Requests, Credits & Overtime: paid leaves check Leave Credits, unpaid leaves deduct in payroll, and approved OT flows into pay.',
+                    'targets' => [$nav('/admin/leave-requests'), $nav('/admin/leave-credits'), $nav('/admin/overtime-requests')],
+                ],
             ],
         ],
         [
@@ -82,13 +136,19 @@
             'duration' => '45 sec',
             'path' => '/admin/payroll-runs',
             'url' => url('/admin/payroll-runs'),
-            'selector' => 'a[href$="/admin/payroll-runs"]',
-            'highlightGroup' => true,
-            'cue' => 'Open a Payroll Run to show Payslip PDF and Export Bank File (CSV).',
             'points' => [
-                'Payroll Runs: auto-computes basic pay, absences, late/OT, and Employee Loans per cutoff.',
-                'Applies SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax (TRAIN Law) from configurable tables.',
-                'Supports Payslip PDF downloads, Export Bank File (CSV) for corporate bank upload, and 13th Month Pay.',
+                [
+                    'text' => 'Payroll Runs: auto-computes basic pay, absences, late/OT, and Employee Loans per cutoff.',
+                    'targets' => [$nav('/admin/payroll-runs'), $nav('/admin/employee-loans'), '.fi-ta-ctn'],
+                ],
+                [
+                    'text' => 'Applies SSS, PhilHealth, Pag-IBIG, and BIR Withholding Tax (TRAIN Law) from configurable statutory tables.',
+                    'targets' => ['.fi-ta-ctn'],
+                ],
+                [
+                    'text' => 'Each run supports Payslip PDFs, Export Bank File (CSV) for corporate bank upload, and 13th Month Pay.',
+                    'targets' => ['.fi-ta-ctn', $nav('/admin/thirteenth-months')],
+                ],
             ],
         ],
         [
@@ -97,13 +157,19 @@
             'duration' => '25 sec',
             'path' => '/admin/performance-evaluations',
             'url' => url('/admin/performance-evaluations'),
-            'selector' => 'a[href$="/admin/performance-evaluations"]',
-            'highlightGroup' => true,
-            'cue' => 'Point to Performance & Training in the sidebar: Evaluations, Periods, Rankings, Programs.',
             'points' => [
-                'Performance Evaluations score employees against structured KPIs per Evaluation Period.',
-                'Combines with attendance, training, and discipline into the 5-factor Group Top Performers Leaderboard.',
-                'Training Programs track employee certifications and completion scores.',
+                [
+                    'text' => 'Performance Evaluations score employees against weighted KPI templates per Evaluation Period.',
+                    'targets' => [$nav('/admin/performance-evaluations'), '.fi-ta-ctn'],
+                ],
+                [
+                    'text' => 'Scores combine with attendance, training, and discipline into the 5-factor Group Top Performers Leaderboard on the Dashboard.',
+                    'targets' => [$nav('/admin')],
+                ],
+                [
+                    'text' => 'Training Programs track employee certifications and completion scores.',
+                    'targets' => [$nav('/admin/training-programs')],
+                ],
             ],
         ],
         [
@@ -112,13 +178,19 @@
             'duration' => '25 sec',
             'path' => '/admin/job-postings',
             'url' => url('/admin/job-postings'),
-            'selector' => 'a[href$="/admin/job-postings"]',
-            'highlightGroup' => true,
-            'cue' => 'Point to Job Postings and Job Applicants under Recruitment.',
             'points' => [
-                'Recruitment handles external hiring through Job Postings and Job Applicants (Applied → Interview → Offer → Hired).',
-                'Hired applicants convert directly into new Employee 201 records.',
-                'Existing employees promoted or transferred across companies use Movements & Exit instead.',
+                [
+                    'text' => 'Recruitment handles external hiring through Job Postings and Job Applicants (Applied → Interview → Offer → Hired).',
+                    'targets' => [$nav('/admin/job-postings'), $nav('/admin/job-applicants')],
+                ],
+                [
+                    'text' => 'Hired applicants convert directly into new Employee 201 records.',
+                    'targets' => [$nav('/admin/job-applicants'), $nav('/admin/employees')],
+                ],
+                [
+                    'text' => 'Existing employees who are promoted or transferred across companies use Movements & Exit on their 201 file instead.',
+                    'targets' => [$nav('/admin/employees')],
+                ],
             ],
         ],
         [
@@ -127,11 +199,20 @@
             'duration' => '25 sec',
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
-            'selector' => 'a[href$="/admin/reports-center"]',
-            'highlightGroup' => true,
             'points' => [
-                'Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization in Excel or PDF.',
-                'Activity Audit Logs record system actions and are strictly restricted to the Owner role (along with Users, Roles, and Settings).',
+                [
+                    'text' => 'Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization in Excel or PDF.',
+                    'targets' => [$nav('/admin/reports-center'), '.fi-page-content'],
+                ],
+                [
+                    'text' => 'Activity Audit Logs, Users, Roles, and System Settings are strictly restricted to the Owner role.',
+                    'targets' => [
+                        $nav('/admin/activity-logs'),
+                        $nav('/admin/users'),
+                        $nav('/admin/roles'),
+                        $nav('/admin/system-settings'),
+                    ],
+                ],
             ],
         ],
         [
@@ -140,11 +221,19 @@
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => '.fi-user-menu',
             'points' => [
-                'From the User Menu (or /portal), employees view their own Digital QR ID, DTR logs, Leave Balances, Payslips, and Rankings.',
-                'Eliminates manual follow-ups with HR for payslip copies or leave balances.',
-                'That completes my Multi-Company HRIS—thank you, and I am now open for your questions.',
+                [
+                    'text' => 'From the User Menu (or /portal), employees view their own Digital QR ID, DTR logs, Leave Balances, Payslips, and Rankings.',
+                    'targets' => ['.fi-user-menu'],
+                ],
+                [
+                    'text' => 'This eliminates manual follow-ups with HR for payslip copies or leave balances.',
+                    'targets' => ['.fi-user-menu'],
+                ],
+                [
+                    'text' => 'That completes my Multi-Company HRIS—thank you, and I am now open for your questions.',
+                    'targets' => [],
+                ],
             ],
         ],
     ];
@@ -158,22 +247,67 @@
             minimized: false,
             positioned: false,
             stepIndex: 0,
+            activePoint: 0,
             copied: false,
             steps: @js($tourSteps),
-            spotlightRect: null,
+            spotlightRects: [],
             popoverStyle: '',
+            lastPos: null,
             normalizePath(p) {
                 return (p || '').replace(/\/+$/, '') || '/';
             },
+            normalizeText(t) {
+                return (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            },
+            isVisible(el) {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            },
+            expandSidebarFor(el) {
+                const group = el.closest('.fi-sidebar-group');
+                if (!group || group.dataset.tourExpanded === '1') return;
+                group.dataset.tourExpanded = '1';
+                const btn = group.querySelector('.fi-sidebar-group-btn') || group.querySelector('button');
+                if (btn) {
+                    btn.click();
+                    setTimeout(() => this.position(false), 340);
+                }
+            },
+            resolveTarget(target) {
+                let el = null;
+
+                if (typeof target === 'string') {
+                    const list = Array.from(document.querySelectorAll(target));
+                    el = list.find((n) => this.isVisible(n)) || null;
+                    if (!el && list.length > 0) {
+                        this.expandSidebarFor(list[0]);
+                    }
+                } else if (target && target.text) {
+                    const needle = this.normalizeText(target.text);
+                    const pool = Array.from(document.querySelectorAll('h1, h2, h3, h4, th, button, a, label, p, span'));
+                    el = pool.find((n) => {
+                        if (n.closest('#km100-system-tour') || !this.isVisible(n)) return false;
+                        const t = this.normalizeText(n.textContent);
+                        return t.length < 140 && t.includes(needle);
+                    }) || null;
+                    if (el && target.closest) {
+                        el = el.closest(target.closest) || el;
+                    }
+                }
+
+                return el;
+            },
             init() {
                 window.addEventListener('km100-start-tour', () => this.start(0));
-                window.addEventListener('resize', () => { if (this.open && !this.minimized) this.position(); });
-                window.addEventListener('scroll', () => { if (this.open && !this.minimized) this.position(); }, true);
+                window.addEventListener('resize', () => { if (this.open && !this.minimized) this.position(false); });
+                window.addEventListener('scroll', () => { if (this.open && !this.minimized) this.position(false); }, true);
                 window.addEventListener('keydown', (e) => {
                     if (!this.open || this.minimized) return;
                     if (e.key === 'Escape') this.finish();
                     if (e.key === 'ArrowRight') this.next();
                     if (e.key === 'ArrowLeft') this.prev();
+                    if (e.key === 'ArrowDown') { e.preventDefault(); this.selectPoint(this.activePoint + 1, true); }
+                    if (e.key === 'ArrowUp') { e.preventDefault(); this.selectPoint(this.activePoint - 1, true); }
                 });
 
                 try {
@@ -183,16 +317,18 @@
 
                     if (isActive && savedIdx >= 0 && savedIdx < this.steps.length) {
                         this.stepIndex = savedIdx;
+                        this.activePoint = 0;
                         this.open = true;
                         this.positioned = false;
-                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 90)));
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 350)));
                     } else if (!hasSeen && this.normalizePath(window.location.pathname) === '/admin') {
                         this.stepIndex = 0;
+                        this.activePoint = 0;
                         this.open = true;
                         this.positioned = false;
                         localStorage.setItem('km100_tour_active', '1');
                         localStorage.setItem('km100_tour_step', '0');
-                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 120)));
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 450)));
                     }
                 } catch (e) {}
             },
@@ -200,29 +336,16 @@
                 return this.steps[this.stepIndex] || this.steps[0];
             },
             start(idx = 0) {
-                this.stepIndex = idx;
-                this.minimized = false;
-                try {
-                    localStorage.setItem('km100_tour_active', '1');
-                    localStorage.setItem('km100_tour_step', String(idx));
-                } catch (e) {}
-
-                const target = this.steps[idx];
-                if (target && this.normalizePath(window.location.pathname) !== this.normalizePath(target.path)) {
-                    this.positioned = false;
-                    window.location.assign(target.url);
-                    return;
-                }
-
+                this.goTo(idx);
                 this.open = true;
-                this.positioned = false;
-                this.$nextTick(() => requestAnimationFrame(() => this.position(true)));
             },
             goTo(idx) {
                 if (idx < 0 || idx >= this.steps.length) return;
                 this.stepIndex = idx;
+                this.activePoint = 0;
                 this.minimized = false;
                 this.copied = false;
+                this.lastPos = null;
                 try {
                     localStorage.setItem('km100_tour_active', '1');
                     localStorage.setItem('km100_tour_step', String(idx));
@@ -235,7 +358,8 @@
                     return;
                 }
 
-                this.$nextTick(() => requestAnimationFrame(() => this.position(true)));
+                this.positioned = false;
+                this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 120)));
             },
             next() {
                 if (this.stepIndex >= this.steps.length - 1) {
@@ -249,9 +373,15 @@
                     this.goTo(this.stepIndex - 1);
                 }
             },
+            selectPoint(idx, scroll = true) {
+                const total = (this.current.points || []).length;
+                if (idx < 0 || idx >= total) return;
+                this.activePoint = idx;
+                this.$nextTick(() => this.position(scroll));
+            },
             finish() {
                 this.positioned = false;
-                setTimeout(() => { this.open = false; this.minimized = false; }, 160);
+                setTimeout(() => { this.open = false; this.minimized = false; this.spotlightRects = []; }, 160);
                 try {
                     localStorage.removeItem('km100_tour_active');
                     localStorage.removeItem('km100_tour_step');
@@ -260,7 +390,7 @@
             },
             copyScript() {
                 if (navigator.clipboard && this.current && this.current.points) {
-                    navigator.clipboard.writeText(this.current.points.map((p) => '• ' + p).join('\n'));
+                    navigator.clipboard.writeText(this.current.points.map((p) => '• ' + p.text).join('\n'));
                     this.copied = true;
                     setTimeout(() => { this.copied = false; }, 1600);
                 }
@@ -269,90 +399,72 @@
                 const step = this.current;
                 if (!step) return;
 
+                const vh = window.innerHeight;
+                const point = (step.points || [])[this.activePoint] || null;
+                const targets = point && Array.isArray(point.targets) ? point.targets : [];
+                const els = targets.map((t) => this.resolveTarget(t)).filter((n) => n);
+
+                if (allowScroll && els.length > 0) {
+                    const first = els[0];
+                    const r = first.getBoundingClientRect();
+                    if (r.top < 76 || r.bottom > vh - 40) {
+                        first.style.scrollMarginTop = '92px';
+                        first.scrollIntoView({ behavior: 'smooth', block: r.height > vh * 0.6 ? 'start' : 'center' });
+                        setTimeout(() => this.position(false), 420);
+                    }
+                }
+
+                const vw = window.innerWidth;
+                const pad = 5;
+                this.spotlightRects = els
+                    .map((n) => n.getBoundingClientRect())
+                    .filter((r) => r.width > 0 && r.height > 0)
+                    .map((r) => ({
+                        top: Math.max(2, r.top - pad),
+                        left: Math.max(2, r.left - pad),
+                        width: Math.min(vw - 4, r.width + pad * 2),
+                        height: Math.min(vh - 4, r.height + pad * 2),
+                    }));
+
+                this.placeCard();
+            },
+            placeCard() {
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const cardEl = this.$refs.card;
                 const cardW = Math.min(430, vw - 24);
                 const cardH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
+                const margin = 16;
+                const rects = this.spotlightRects;
 
-                let el = null;
-                if (step.selector) {
-                    const candidates = Array.from(document.querySelectorAll(step.selector));
-                    el = candidates.find((node) => {
-                        const r = node.getBoundingClientRect();
-                        const huge = r.height > vh * 0.68 && r.width > vw * 0.55;
-                        return r.width > 0 && r.height > 0 && !huge;
-                    }) || candidates.find((node) => {
-                        const r = node.getBoundingClientRect();
-                        return r.width > 0 && r.height > 0;
-                    }) || null;
+                const candidates = [];
+                if (this.lastPos) {
+                    candidates.push(this.lastPos);
                 }
-
-                if (el && step.highlightGroup) {
-                    const group = el.closest('.fi-sidebar-group');
-                    if (group) {
-                        el = group;
-                    }
+                const sidebarRect = rects.find((r) => r.left < vw * 0.22);
+                if (sidebarRect) {
+                    candidates.push({
+                        top: Math.max(margin, Math.min(sidebarRect.top - 16, vh - cardH - margin)),
+                        left: sidebarRect.left + sidebarRect.width + 18,
+                    });
                 }
+                candidates.push({ top: vh - cardH - margin, left: vw - cardW - margin });
+                candidates.push({ top: vh - cardH - margin, left: Math.min(vw - cardW - margin, 330) });
+                candidates.push({ top: 84, left: vw - cardW - margin });
+                candidates.push({ top: 84, left: Math.min(vw - cardW - margin, 330) });
 
-                let rect = null;
-                if (Array.isArray(step.unionSelectors) && step.unionSelectors.length > 0) {
-                    const rects = step.unionSelectors
-                        .map((sel) => document.querySelector(sel))
-                        .filter((node) => node)
-                        .map((node) => node.getBoundingClientRect())
-                        .filter((r) => r.width > 0 && r.height > 0);
-                    if (rects.length > 0) {
-                        const top = Math.min(...rects.map((r) => r.top));
-                        const left = Math.min(...rects.map((r) => r.left));
-                        const right = Math.max(...rects.map((r) => r.right));
-                        const bottom = Math.max(...rects.map((r) => r.bottom));
-                        rect = { top, left, right, bottom, width: right - left, height: bottom - top };
-                    }
-                }
+                const intersects = (c) => rects.some((r) =>
+                    c.left < r.left + r.width && c.left + cardW > r.left &&
+                    c.top < r.top + r.height && c.top + cardH > r.top
+                );
+                const fits = (c) => c.left >= 0 && c.top >= 0 && c.left + cardW <= vw && c.top + cardH <= vh;
 
-                if (el || rect) {
-                    const initialRect = rect || el.getBoundingClientRect();
-                    if (allowScroll && el && (initialRect.top < 64 || initialRect.bottom > vh - 32)) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        setTimeout(() => this.position(false), 260);
-                        return;
-                    }
+                const chosen = candidates.find((c) => fits(c) && !intersects(c))
+                    || candidates.find((c) => fits(c))
+                    || { top: vh - cardH - margin, left: vw - cardW - margin };
 
-                    rect = rect || el.getBoundingClientRect();
-                    const isHuge = rect.height > vh * 0.68 && rect.width > vw * 0.55;
-
-                    if (!isHuge) {
-                        const pad = 6;
-                        this.spotlightRect = {
-                            top: Math.max(4, rect.top - pad),
-                            left: Math.max(4, rect.left - pad),
-                            width: Math.min(vw - 8, rect.width + pad * 2),
-                            height: Math.min(vh - 8, rect.height + pad * 2),
-                        };
-
-                        if (rect.left < vw * 0.3 && rect.right + 18 + cardW <= vw - 12) {
-                            const top = Math.max(16, Math.min(rect.top - 16, vh - cardH - 16));
-                            const left = rect.right + 18;
-                            this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
-                            this.positioned = true;
-                            return;
-                        }
-
-                        let top = rect.bottom + 14;
-                        if (top + cardH > vh - 16) {
-                            const above = rect.top - cardH - 14;
-                            top = above >= 16 ? above : Math.max(16, vh - cardH - 16);
-                        }
-                        const left = Math.max(12, Math.min(rect.left, vw - cardW - 12));
-                        this.popoverStyle = `top: ${top}px; left: ${left}px; width: ${cardW}px;`;
-                        this.positioned = true;
-                        return;
-                    }
-                }
-
-                this.spotlightRect = null;
-                this.popoverStyle = `bottom: 20px; right: 20px; width: ${cardW}px;`;
+                this.lastPos = { top: chosen.top, left: chosen.left };
+                this.popoverStyle = `top: ${Math.max(margin, chosen.top)}px; left: ${Math.max(12, chosen.left)}px; width: ${cardW}px;`;
                 this.positioned = true;
             }
         }"
@@ -363,15 +475,15 @@
         aria-modal="false"
         aria-label="Interactive System Tour"
     >
-        {{-- Spotlight Highlight Ring (no dim/blur backdrop so the whole screen stays clear & demo-ready) --}}
-        <div
-            x-show="spotlightRect && !minimized"
-            class="pointer-events-none fixed rounded-xl ring-2 ring-primary-500 transition-all duration-300 ease-out"
-            :class="positioned ? 'opacity-100' : 'opacity-0'"
-            :style="spotlightRect
-                ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.28);`
-                : ''"
-        ></div>
+        {{-- Outline rings: one per UI element mentioned in the selected talking point (no dim/blur backdrop) --}}
+        <template x-for="(r, rIdx) in spotlightRects" :key="rIdx">
+            <div
+                x-show="!minimized"
+                class="pointer-events-none fixed rounded-xl ring-2 ring-primary-500 transition-all duration-300 ease-out"
+                :class="positioned ? 'opacity-100' : 'opacity-0'"
+                :style="`top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.28);`"
+            ></div>
+        </template>
 
         {{-- Minimized Floating Pill --}}
         <button
@@ -428,17 +540,31 @@
             {{-- Title --}}
             <h3 class="mt-2.5 text-base font-bold text-gray-900 dark:text-white" x-text="current.title"></h3>
 
-            {{-- Talking Points (Bullets) --}}
-            <div class="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
-                <ul class="space-y-1.5">
+            {{-- Talking Points: click a point to outline exactly what it mentions --}}
+            <div class="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-2 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
+                <ul class="space-y-1">
                     <template x-for="(point, pIdx) in (current.points || [])" :key="pIdx">
-                        <li class="flex items-start gap-2">
-                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600 dark:bg-primary-400"></span>
-                            <span x-text="point"></span>
+                        <li>
+                            <button
+                                type="button"
+                                @click="selectPoint(pIdx, true)"
+                                class="km-focus-ring flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left transition"
+                                :class="activePoint === pIdx
+                                    ? 'bg-white text-gray-900 shadow-xs ring-1 ring-primary-300 dark:bg-primary-500/15 dark:text-white dark:ring-primary-500/40'
+                                    : 'text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-white/5'"
+                            >
+                                <span
+                                    class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
+                                    :class="activePoint === pIdx ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'"
+                                    x-text="pIdx + 1"
+                                ></span>
+                                <span x-text="point.text"></span>
+                            </button>
                         </li>
                     </template>
                 </ul>
             </div>
+            <p class="mt-1.5 text-center text-[11px] text-gray-400 dark:text-gray-500">Click a point (or press ↑ ↓) to outline what it mentions</p>
 
             {{-- Progress Dots --}}
             <div class="mt-3 flex items-center justify-center gap-1.5">
