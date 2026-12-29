@@ -432,39 +432,80 @@
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const cardEl = this.$refs.card;
-                const cardW = Math.min(430, vw - 24);
+                const cardW = Math.min(380, vw - 24);
                 const cardH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
                 const margin = 16;
                 const rects = this.spotlightRects;
 
+                const clamp = (c) => ({
+                    top: Math.max(12, Math.min(c.top, vh - cardH - 12)),
+                    left: Math.max(12, Math.min(c.left, vw - cardW - 12)),
+                });
+
+                const overlapArea = (c) => rects.reduce((sum, r) => {
+                    const ix = Math.max(0, Math.min(c.left + cardW, r.left + r.width) - Math.max(c.left, r.left));
+                    const iy = Math.max(0, Math.min(c.top + cardH, r.top + r.height) - Math.max(c.top, r.top));
+                    return sum + ix * iy;
+                }, 0);
+
                 const candidates = [];
                 if (this.lastPos) {
-                    candidates.push(this.lastPos);
+                    const clampedLast = clamp(this.lastPos);
+                    if (overlapArea(clampedLast) === 0) {
+                        this.lastPos = clampedLast;
+                        this.popoverStyle = `top: ${clampedLast.top}px; left: ${clampedLast.left}px; width: ${cardW}px;`;
+                        this.positioned = true;
+                        return;
+                    }
                 }
+
                 const sidebarRect = rects.find((r) => r.left < vw * 0.22);
                 if (sidebarRect) {
                     candidates.push({
-                        top: Math.max(margin, Math.min(sidebarRect.top - 16, vh - cardH - margin)),
+                        top: sidebarRect.top - 16,
                         left: sidebarRect.left + sidebarRect.width + 18,
                     });
                 }
+
+                if (rects.length > 0) {
+                    const minLeft = Math.min(...rects.map((r) => r.left));
+                    const maxRight = Math.max(...rects.map((r) => r.left + r.width));
+                    const minTop = Math.min(...rects.map((r) => r.top));
+                    const maxBottom = Math.max(...rects.map((r) => r.top + r.height));
+
+                    candidates.push({ top: minTop, left: maxRight + margin });
+                    candidates.push({ top: minTop, left: minLeft - cardW - margin });
+                    candidates.push({ top: maxBottom + margin, left: vw - cardW - margin });
+                    candidates.push({ top: maxBottom + margin, left: minLeft });
+                    candidates.push({ top: minTop - cardH - margin, left: vw - cardW - margin });
+                }
+
                 candidates.push({ top: vh - cardH - margin, left: vw - cardW - margin });
-                candidates.push({ top: vh - cardH - margin, left: Math.min(vw - cardW - margin, 330) });
                 candidates.push({ top: 84, left: vw - cardW - margin });
-                candidates.push({ top: 84, left: Math.min(vw - cardW - margin, 330) });
+                candidates.push({ top: vh - cardH - margin, left: 12 });
+                candidates.push({ top: 84, left: 12 });
+                candidates.push({ top: vh - cardH - margin, left: Math.min(vw - cardW - margin, 300) });
+                candidates.push({ top: 84, left: Math.min(vw - cardW - margin, 300) });
 
-                const intersects = (c) => rects.some((r) =>
-                    c.left < r.left + r.width && c.left + cardW > r.left &&
-                    c.top < r.top + r.height && c.top + cardH > r.top
-                );
-                const fits = (c) => c.left >= 0 && c.top >= 0 && c.left + cardW <= vw && c.top + cardH <= vh;
+                let chosen = clamp(candidates[0]);
+                let bestArea = overlapArea(chosen);
 
-                const chosen = candidates.find((c) => fits(c) && !intersects(c))
-                    || candidates.find((c) => fits(c))
-                    || { top: vh - cardH - margin, left: vw - cardW - margin };
+                for (const raw of candidates) {
+                    const c = clamp(raw);
+                    const area = overlapArea(c);
+                    if (area === 0) {
+                        chosen = c;
+                        bestArea = 0;
+                        break;
+                    }
+                    if (area < bestArea) {
+                        chosen = c;
+                        bestArea = area;
+                    }
+                }
 
                 this.lastPos = { top: chosen.top, left: chosen.left };
-                this.popoverStyle = `top: ${Math.max(margin, chosen.top)}px; left: ${Math.max(12, chosen.left)}px; width: ${cardW}px;`;
+                this.popoverStyle = `top: ${chosen.top}px; left: ${chosen.left}px; width: ${cardW}px;`;
                 this.positioned = true;
             }
         }"
