@@ -34,7 +34,8 @@ class SystemWalkthroughTest extends TestCase
             ->assertOk()
             ->assertSee('km100-tour-trigger')
             ->assertSee('km100-system-tour')
-            ->assertSee('Multi-Company Overview');
+            ->assertSee('Multi-Company Overview')
+            ->assertDontSee('Employee Self-Service Portal & Closing');
 
         $this->actingAs($hr)
             ->get('/admin')
@@ -43,7 +44,7 @@ class SystemWalkthroughTest extends TestCase
             ->assertSee('km100-system-tour');
     }
 
-    public function test_employee_does_not_see_admin_system_tour(): void
+    public function test_employee_sees_portal_tour_and_not_admin_system_tour(): void
     {
         $employee = User::factory()->create();
         $employee->assignRole(RoleName::Employee->value);
@@ -51,6 +52,9 @@ class SystemWalkthroughTest extends TestCase
         $this->actingAs($employee)
             ->get('/portal')
             ->assertOk()
-            ->assertDontSee('km100-system-tour');
+            ->assertDontSee('km100-system-tour')
+            ->assertSee('km100-portal-tour-trigger')
+            ->assertSee('km100-portal-tour')
+            ->assertSee('Employee Self-Service Portal');
     }
 }
