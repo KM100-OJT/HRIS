@@ -205,18 +205,22 @@
         id="km100-system-tour"
         x-data="{
             open: false,
+            minimized: false,
             positioned: false,
             stepIndex: 0,
             copied: false,
             steps: @js($tourSteps),
             spotlightRect: null,
             popoverStyle: '',
+            normalizePath(p) {
+                return (p || '').replace(/\/+$/, '') || '/';
+            },
             init() {
                 window.addEventListener('km100-start-tour', () => this.start(0));
-                window.addEventListener('resize', () => { if (this.open) this.position(); });
-                window.addEventListener('scroll', () => { if (this.open) this.position(); }, true);
+                window.addEventListener('resize', () => { if (this.open && !this.minimized) this.position(); });
+                window.addEventListener('scroll', () => { if (this.open && !this.minimized) this.position(); }, true);
                 window.addEventListener('keydown', (e) => {
-                    if (!this.open) return;
+                    if (!this.open || this.minimized) return;
                     if (e.key === 'Escape') this.finish();
                     if (e.key === 'ArrowRight') this.next();
                     if (e.key === 'ArrowLeft') this.prev();
@@ -231,14 +235,14 @@
                         this.stepIndex = savedIdx;
                         this.open = true;
                         this.positioned = false;
-                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(), 80)));
-                    } else if (!hasSeen && window.location.pathname === '/admin') {
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 90)));
+                    } else if (!hasSeen && this.normalizePath(window.location.pathname) === '/admin') {
                         this.stepIndex = 0;
                         this.open = true;
                         this.positioned = false;
                         localStorage.setItem('km100_tour_active', '1');
                         localStorage.setItem('km100_tour_step', '0');
-                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(), 120)));
+                        this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => this.position(true), 120)));
                     }
                 } catch (e) {}
             },
@@ -247,13 +251,14 @@
             },
             start(idx = 0) {
                 this.stepIndex = idx;
+                this.minimized = false;
                 try {
                     localStorage.setItem('km100_tour_active', '1');
                     localStorage.setItem('km100_tour_step', String(idx));
                 } catch (e) {}
 
                 const target = this.steps[idx];
-                if (target && window.location.pathname !== target.path) {
+                if (target && this.normalizePath(window.location.pathname) !== this.normalizePath(target.path)) {
                     this.positioned = false;
                     window.location.assign(target.url);
                     return;
@@ -261,11 +266,12 @@
 
                 this.open = true;
                 this.positioned = false;
-                this.$nextTick(() => requestAnimationFrame(() => this.position()));
+                this.$nextTick(() => requestAnimationFrame(() => this.position(true)));
             },
             goTo(idx) {
                 if (idx < 0 || idx >= this.steps.length) return;
                 this.stepIndex = idx;
+                this.minimized = false;
                 this.copied = false;
                 try {
                     localStorage.setItem('km100_tour_active', '1');
@@ -273,13 +279,13 @@
                 } catch (e) {}
 
                 const target = this.steps[idx];
-                if (target && window.location.pathname !== target.path) {
+                if (target && this.normalizePath(window.location.pathname) !== this.normalizePath(target.path)) {
                     this.positioned = false;
                     window.location.assign(target.url);
                     return;
                 }
 
-                this.$nextTick(() => requestAnimationFrame(() => this.position()));
+                this.$nextTick(() => requestAnimationFrame(() => this.position(true)));
             },
             next() {
                 if (this.stepIndex >= this.steps.length - 1) {
@@ -295,7 +301,7 @@
             },
             finish() {
                 this.positioned = false;
-                setTimeout(() => { this.open = false; }, 160);
+                setTimeout(() => { this.open = false; this.minimized = false; }, 160);
                 try {
                     localStorage.removeItem('km100_tour_active');
                     localStorage.removeItem('km100_tour_step');
@@ -309,7 +315,7 @@
                     setTimeout(() => { this.copied = false; }, 1600);
                 }
             },
-            position() {
+            position(allowScroll = false) {
                 const step = this.current;
                 if (!step) return;
 
@@ -333,6 +339,13 @@
                 }
 
                 if (el) {
+                    const initialRect = el.getBoundingClientRect();
+                    if (allowScroll && (initialRect.top < 64 || initialRect.bottom > vh - 32)) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(() => this.position(false), 260);
+                        return;
+                    }
+
                     const rect = el.getBoundingClientRect();
                     const isHuge = rect.height > vh * 0.68 && rect.width > vw * 0.55;
 
@@ -345,7 +358,6 @@
                             height: Math.min(vh - 8, rect.height + pad * 2),
                         };
 
-                        // If target is on the left sidebar, place popover cleanly to its right
                         if (rect.left < vw * 0.3 && rect.right + 18 + cardW <= vw - 12) {
                             const top = Math.max(16, Math.min(rect.top - 16, vh - cardH - 16));
                             const left = rect.right + 18;
@@ -373,32 +385,39 @@
         }"
         x-show="open"
         x-cloak
-        class="fixed inset-0 z-[9999]"
+        class="pointer-events-none fixed inset-0 z-[9999]"
         role="dialog"
-        aria-modal="true"
+        aria-modal="false"
         aria-label="Interactive System Tour"
     >
-        {{-- Dimmed Backdrop (when no tight spotlight) --}}
+        {{-- Spotlight Cutout Box (pointer-events-none so you can click the highlighted UI!) --}}
         <div
-            x-show="!spotlightRect"
-            class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] transition-opacity"
-            @click="finish()"
-        ></div>
-
-        {{-- Spotlight Cutout Box --}}
-        <div
-            x-show="spotlightRect"
+            x-show="spotlightRect && !minimized"
             class="pointer-events-none fixed rounded-xl ring-2 ring-white transition-all duration-300 ease-out"
             :class="positioned ? 'opacity-100' : 'opacity-0'"
             :style="spotlightRect
-                ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.75), 0 0 0 9999px rgba(15,23,42,0.62);`
+                ? `top:${spotlightRect.top}px;left:${spotlightRect.left}px;width:${spotlightRect.width}px;height:${spotlightRect.height}px;box-shadow:0 0 0 4px rgba(59,130,246,0.75), 0 0 0 9999px rgba(15,23,42,0.52);`
                 : ''"
         ></div>
+
+        {{-- Minimized Floating Pill --}}
+        <button
+            type="button"
+            x-show="minimized"
+            @click="minimized = false; $nextTick(() => position(false))"
+            class="km-focus-ring pointer-events-auto fixed bottom-5 right-5 z-20 inline-flex items-center gap-2 rounded-full border border-primary-300 bg-white px-4 py-2 text-xs font-bold text-gray-900 shadow-xl transition hover:bg-primary-50 dark:border-primary-500/40 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800"
+        >
+            <span class="inline-flex h-5 items-center rounded-full bg-primary-600 px-2 text-[11px] font-bold tabular-nums text-white"
+                  x-text="`${stepIndex + 1}/${steps.length}`"></span>
+            <span class="max-w-44 truncate" x-text="current.title"></span>
+            <span class="text-primary-600 dark:text-primary-400">Expand ↑</span>
+        </button>
 
         {{-- Floating Tour Popover Card --}}
         <div
             x-ref="card"
-            class="fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-gray-900"
+            x-show="!minimized"
+            class="pointer-events-auto fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-gray-900"
             :class="positioned ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-95 pointer-events-none'"
             :style="popoverStyle"
         >
@@ -412,14 +431,26 @@
                     <span class="text-[11px] font-semibold text-primary-600 dark:text-primary-400">Presentation Script</span>
                 </div>
 
-                <button
-                    type="button"
-                    @click="finish()"
-                    class="km-focus-ring rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
-                    aria-label="Close tour"
-                >
-                    <x-filament::icon icon="heroicon-o-x-mark" class="h-4 w-4" />
-                </button>
+                <div class="flex items-center gap-1">
+                    <button
+                        type="button"
+                        @click="minimized = true"
+                        class="km-focus-ring rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                        aria-label="Minimize tour"
+                        title="Minimize tour"
+                    >
+                        <x-filament::icon icon="heroicon-o-minus" class="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        @click="finish()"
+                        class="km-focus-ring rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                        aria-label="Close tour"
+                        title="End tour"
+                    >
+                        <x-filament::icon icon="heroicon-o-x-mark" class="h-4 w-4" />
+                    </button>
+                </div>
             </div>
 
             {{-- Title --}}
