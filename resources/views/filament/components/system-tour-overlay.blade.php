@@ -576,8 +576,6 @@
                 <div class="flex items-center gap-2">
                     <span class="inline-flex items-center rounded-md bg-primary-600 px-2 py-0.5 text-xs font-bold tabular-nums text-white"
                           x-text="`Step ${stepIndex + 1} / ${steps.length}`"></span>
-                    <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                          x-text="current.duration"></span>
                 </div>
 
                 <div class="flex items-center gap-1">
