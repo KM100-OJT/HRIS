@@ -449,7 +449,6 @@
                                 <span class="absolute right-0 top-0 h-6 w-6 rounded-tr-xl border-r-3 border-t-3 border-white"></span>
                                 <span class="absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-3 border-l-3 border-white"></span>
                                 <span class="absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-3 border-r-3 border-white"></span>
-                                <span class="absolute inset-x-3 top-1/2 h-0.5 -translate-y-1/2 animate-pulse rounded-full bg-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
                             </div>
                         </div>
 
