@@ -10,7 +10,7 @@
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => 'a[href$="/admin"]',
+            'selector' => '.fi-sidebar-nav a[href$="/admin"]',
             'points' => [
                 'I built one centralized, live-hosted HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
                 'The Dashboard gives a real-time overview: 4 live KPI cards, Headcount by Entity, and Expiring Documents (Next 60 Days).',
