@@ -38,7 +38,8 @@
             'duration' => '25 sec',
             'path' => '/admin/departments',
             'url' => url('/admin/departments'),
-            'selector' => '.fi-header, a[href$="/admin/departments"]',
+            'selector' => 'a[href$="/admin/departments"]',
+            'highlightGroup' => true,
             'cue' => 'Show the Organization group in the sidebar: Entities, Departments, and Positions.',
             'points' => [
                 'Organization includes Entities, Departments, and Positions.',
@@ -52,7 +53,8 @@
             'duration' => '45 sec',
             'path' => '/admin/employees',
             'url' => url('/admin/employees'),
-            'selector' => '.fi-ta-header-toolbar, .fi-header',
+            'selector' => 'a[href$="/admin/employees"]',
+            'highlightGroup' => true,
             'cue' => 'Show Employees (7 tabs), then click Issued IDs, Announcements, or Disciplinary Records in Core HR.',
             'points' => [
                 'Employees: complete 201 files in 7 tabs (Personal, Employment, Gov IDs AES-256 encrypted, Contacts & Background, 201 Files, Movements & Exit, Portal) + Excel export.',
@@ -66,7 +68,8 @@
             'duration' => '45 sec',
             'path' => '/admin/attendance',
             'url' => url('/admin/attendance'),
-            'selector' => '[x-ref="kioskRoot"] > div:first-child, .fi-header',
+            'selector' => 'a[href$="/admin/attendance"]',
+            'highlightGroup' => true,
             'cue' => 'Demo the QR Scanner / Camera here, then mention Leave Requests, Leave Credits, and Overtime.',
             'points' => [
                 'QR Attendance: employees scan via USB scanner or 16:9 webcam; 1st scan = Time-In, 2nd scan (after 60s) = Time-Out, auto-computing late, undertime, and OT.',
@@ -80,7 +83,8 @@
             'duration' => '45 sec',
             'path' => '/admin/payroll-runs',
             'url' => url('/admin/payroll-runs'),
-            'selector' => '.fi-ta-ctn, .fi-header',
+            'selector' => 'a[href$="/admin/payroll-runs"]',
+            'highlightGroup' => true,
             'cue' => 'Open a Payroll Run to show Payslip PDF and Export Bank File (CSV).',
             'points' => [
                 'Payroll Runs: auto-computes basic pay, absences, late/OT, and Employee Loans per cutoff.',
@@ -94,7 +98,8 @@
             'duration' => '25 sec',
             'path' => '/admin/performance-evaluations',
             'url' => url('/admin/performance-evaluations'),
-            'selector' => '.fi-header, .fi-ta-ctn',
+            'selector' => 'a[href$="/admin/performance-evaluations"]',
+            'highlightGroup' => true,
             'cue' => 'Point to Performance & Training in the sidebar: Evaluations, Periods, Rankings, Programs.',
             'points' => [
                 'Performance Evaluations score employees against structured KPIs per Evaluation Period.',
@@ -108,7 +113,8 @@
             'duration' => '25 sec',
             'path' => '/admin/job-postings',
             'url' => url('/admin/job-postings'),
-            'selector' => '.fi-header, .fi-ta-ctn',
+            'selector' => 'a[href$="/admin/job-postings"]',
+            'highlightGroup' => true,
             'cue' => 'Point to Job Postings and Job Applicants under Recruitment.',
             'points' => [
                 'Recruitment handles external hiring through Job Postings and Job Applicants (Applied → Interview → Offer → Hired).',
@@ -122,7 +128,8 @@
             'duration' => '35 sec',
             'path' => '/admin/reports-center',
             'url' => url('/admin/reports-center'),
-            'selector' => '.fi-header, .fi-page-content',
+            'selector' => 'a[href$="/admin/reports-center"]',
+            'highlightGroup' => true,
             'cue' => 'Show Reports Center exports, mention Owner-only Audit Logs/Settings, and /portal.',
             'points' => [
                 'System & Compliance: Reports Center exports Headcount, Attendance, Statutory Remittance, and Leave Utilization (Excel/PDF); Audit Logs, Users/Roles, and Settings are Owner-only.',
@@ -269,6 +276,13 @@
                         const r = node.getBoundingClientRect();
                         return r.width > 0 && r.height > 0;
                     }) || null;
+                }
+
+                if (el && step.highlightGroup) {
+                    const group = el.closest('.fi-sidebar-group');
+                    if (group) {
+                        el = group;
+                    }
                 }
 
                 if (el) {
