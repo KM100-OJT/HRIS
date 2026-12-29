@@ -32,14 +32,14 @@ class SystemWalkthroughTest extends TestCase
         $this->actingAs($owner)
             ->get('/admin')
             ->assertOk()
-            ->assertSee('System Tour')
+            ->assertSee('km100-tour-trigger')
             ->assertSee('km100-system-tour')
             ->assertSee('Multi-Company Overview');
 
         $this->actingAs($hr)
             ->get('/admin')
             ->assertOk()
-            ->assertSee('System Tour')
+            ->assertSee('km100-tour-trigger')
             ->assertSee('km100-system-tour');
     }
 

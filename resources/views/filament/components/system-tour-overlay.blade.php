@@ -34,21 +34,6 @@
         ],
         [
             'number' => 3,
-            'title' => 'Organization (Entities, Departments, Positions)',
-            'duration' => '25 sec',
-            'path' => '/admin/departments',
-            'url' => url('/admin/departments'),
-            'selector' => 'a[href$="/admin/departments"]',
-            'highlightGroup' => true,
-            'cue' => 'Show the Organization group in the sidebar: Entities, Departments, and Positions.',
-            'points' => [
-                'Organization includes Entities, Departments, and Positions.',
-                'Entities store each company\'s logo, corporate profile, TIN, and government employer numbers.',
-                'Departments and Positions are scoped per company so every employee is assigned cleanly.',
-            ],
-        ],
-        [
-            'number' => 4,
             'title' => 'Core HR (Employees, Issued IDs, Announcements, Discipline)',
             'duration' => '45 sec',
             'path' => '/admin/employees',
@@ -60,6 +45,21 @@
                 'Employees: complete 201 files in 7 tabs (Personal, Employment, Gov IDs AES-256 encrypted, Contacts & Background, 201 Files, Movements & Exit, Portal) + Excel export.',
                 'Issued IDs: generates CR80 QR ID cards with Print PDF and instant Revoke for lost/resigned cards.',
                 'Announcements & Disciplinary Records: broadcast company/group updates to /portal and log confidential NTEs/warnings.',
+            ],
+        ],
+        [
+            'number' => 4,
+            'title' => 'Organization (Entities, Departments, Positions)',
+            'duration' => '25 sec',
+            'path' => '/admin/departments',
+            'url' => url('/admin/departments'),
+            'selector' => 'a[href$="/admin/departments"]',
+            'highlightGroup' => true,
+            'cue' => 'Show the Organization group in the sidebar: Entities, Departments, and Positions.',
+            'points' => [
+                'Organization includes Entities, Departments, and Positions.',
+                'Entities store each company\'s logo, corporate profile, TIN, and government employer numbers.',
+                'Departments and Positions are scoped per company so every employee is assigned cleanly.',
             ],
         ],
         [

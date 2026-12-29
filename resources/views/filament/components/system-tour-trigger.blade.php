@@ -6,11 +6,13 @@
 
 @if ($canUseTour)
     <button
+        id="km100-tour-trigger"
         type="button"
         onclick="window.dispatchEvent(new CustomEvent('km100-start-tour'))"
-        title="Start interactive presentation tour"
-        class="km-focus-ring inline-flex items-center rounded-md border border-primary-200 bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-700 shadow-2xs transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/15 dark:text-primary-300 dark:hover:bg-primary-500/25"
+        aria-label="Quick Guide"
+        title="Quick Guide"
+        class="km-focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 opacity-35 transition hover:bg-zinc-100 hover:text-zinc-600 hover:opacity-100 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
     >
-        <span>System Tour</span>
+        <x-filament::icon icon="heroicon-o-question-mark-circle" class="h-4 w-4" />
     </button>
 @endif
