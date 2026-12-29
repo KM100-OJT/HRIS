@@ -81,7 +81,7 @@ class AdminPanelProvider extends PanelProvider
                     ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->employeeProfile() !== null),
             ])
             ->renderHook(
-                PanelsRenderHook::TOPBAR_START,
+                PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
                 fn (): string => Blade::render('@include(\'filament.components.system-tour-trigger\')'),
             )
             ->renderHook(
