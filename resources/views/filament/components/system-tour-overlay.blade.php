@@ -6,16 +6,15 @@
     $tourSteps = [
         [
             'number' => 1,
-            'title' => 'Dashboard KPIs & Multi-Company Overview',
+            'title' => 'Executive Dashboard & Multi-Company Overview',
             'duration' => '30 sec',
             'path' => '/admin',
             'url' => url('/admin'),
-            'selector' => '.fi-wi-stats-overview, .fi-sidebar-header',
-            'cue' => 'Point to the 4 KPI cards: Active Entities, Departments, Positions, and 201 Headcount.',
+            'selector' => 'a[href$="/admin"]',
             'points' => [
-                'These 4 live KPI cards give an instant snapshot of the active scope: Entities (or Pending Approvals), Active Departments, Active Positions, and Employee 201 Headcount.',
-                'I built one centralized, live-hosted HRIS for the KM100 Group (STC, Knoah Mari, Red Goose, and PETC) to replace separate spreadsheets per company.',
-                'All 4 KPI totals update automatically as you switch companies or manage records.',
+                'I built one centralized, live-hosted HRIS for the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
+                'The Dashboard gives a real-time overview: 4 live KPI cards, Headcount by Entity, and Expiring Documents (Next 60 Days).',
+                'Below are Attendance & Tardiness Trends, Monthly Payroll & Labor Cost Charts, Upcoming Leaves, and the Top Performers Leaderboard.',
             ],
         ],
         [
