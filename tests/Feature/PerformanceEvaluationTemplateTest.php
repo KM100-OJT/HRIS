@@ -49,16 +49,21 @@ class PerformanceEvaluationTemplateTest extends TestCase
 
         $this->actingAs($owner);
 
-        Livewire::test(CreatePerformanceEvaluation::class)
+        $component = Livewire::test(CreatePerformanceEvaluation::class)
             ->fillForm([
                 'employee_id' => $employee->id,
             ])
             ->assertSet('data.kpi_template', 'redgoose')
-            ->assertSet('data.score', 85)
-            ->assertSee('Guest Service')
-            ->fillForm([
-                'kpi_template' => 'stc',
-            ])
-            ->assertSee('TESDA Competency Delivery');
+            ->assertSet('data.score', 85);
+
+        $criteriaJson = json_encode($component->get('data.criteria'));
+        $this->assertStringContainsString('Guest Service', (string) $criteriaJson);
+
+        $component->fillForm([
+            'kpi_template' => 'stc',
+        ]);
+
+        $stcJson = json_encode($component->get('data.criteria'));
+        $this->assertStringContainsString('TESDA Competency Delivery', (string) $stcJson);
     }
 }
