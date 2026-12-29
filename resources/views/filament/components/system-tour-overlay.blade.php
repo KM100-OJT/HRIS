@@ -580,23 +580,7 @@
             </div>
 
             {{-- Footer Controls --}}
-            <div class="mt-4 flex items-center justify-between gap-2 border-t border-gray-100 pt-3 dark:border-white/10">
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        @click="finish()"
-                        class="km-focus-ring text-xs font-semibold text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                    >
-                        End Tour
-                    </button>
-                    <button
-                        type="button"
-                        @click="copyScript()"
-                        class="km-focus-ring text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400"
-                        x-text="copied ? 'Copied!' : 'Copy'"
-                    ></button>
-                </div>
-
+            <div class="mt-4 flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-white/10">
                 <div class="flex items-center gap-2">
                     <button
                         type="button"
