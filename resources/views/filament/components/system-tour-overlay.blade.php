@@ -361,7 +361,6 @@
                           x-text="`Step ${stepIndex + 1} / ${steps.length}`"></span>
                     <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300"
                           x-text="current.duration"></span>
-                    <span class="text-[11px] font-semibold text-primary-600 dark:text-primary-400">Presentation Script</span>
                 </div>
 
                 <div class="flex items-center gap-1">
@@ -388,10 +387,6 @@
 
             {{-- Title --}}
             <h3 class="mt-2.5 text-base font-bold text-gray-900 dark:text-white" x-text="current.title"></h3>
-
-            {{-- Cue --}}
-            <p class="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
-               x-text="current.cue"></p>
 
             {{-- Talking Points (Bullets) --}}
             <div class="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-900 dark:border-white/10 dark:bg-gray-950/70 dark:text-gray-100">
