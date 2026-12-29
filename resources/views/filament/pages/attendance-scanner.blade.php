@@ -260,7 +260,7 @@
 
         {{-- Scanner workstation: manual/USB input + optional camera scanner --}}
         <div class="grid gap-5 lg:grid-cols-12">
-            <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm lg:col-span-8 dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm lg:col-span-7 dark:border-zinc-800 dark:bg-zinc-900">
                 <div class="flex flex-wrap items-start justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
                     <div class="flex min-w-0 items-start gap-3">
                         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-xs">
@@ -411,7 +411,7 @@
             </div>
 
             {{-- Camera scanner panel --}}
-            <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm lg:col-span-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm lg:col-span-5 dark:border-zinc-800 dark:bg-zinc-900">
                 <div class="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <div class="flex min-w-0 items-center gap-2.5">
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
@@ -438,12 +438,12 @@
                     <div
                         x-show="cameraActive"
                         x-cloak
-                        class="km-camera-frame relative mx-auto w-full overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700"
-                        style="max-width: min(420px, 100%); max-height: 46dvh; aspect-ratio: 4 / 3;"
+                        class="km-camera-frame relative w-full min-h-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700"
+                        style="aspect-ratio: 4 / 3;"
                     >
                         <video x-ref="cameraVideo" playsinline muted autoplay class="h-full w-full object-cover"></video>
                         <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                            <div class="km-qr-reticle" style="width: 150px; height: 150px; border-radius: 1rem; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);"></div>
+                            <div class="km-qr-reticle" style="width: 190px; height: 190px; border-radius: 1rem; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);"></div>
                         </div>
                         <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
                             Hold QR ID inside the frame
