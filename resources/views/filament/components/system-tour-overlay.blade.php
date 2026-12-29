@@ -13,9 +13,9 @@
             'selector' => '.fi-wi-stats-overview, .fi-sidebar-header',
             'cue' => 'Point to the 4 KPI cards: Active Entities, Departments, Positions, and 201 Headcount.',
             'points' => [
-                'These 4 live KPI cards summarize the KM100 Group: STC, Knoah Mari, Red Goose, and PETC.',
-                'I built one centralized, live-hosted HRIS to replace separate spreadsheets and disconnected tools per company.',
-                'Below are live operational widgets: Headcount by Entity, 7-day Attendance Trend, Upcoming Leaves, Expiring Documents, and Top Performers.',
+                'These 4 live KPI cards give an instant snapshot of the active scope: Entities (or Pending Approvals), Active Departments, Active Positions, and Employee 201 Headcount.',
+                'I built one centralized, live-hosted HRIS for the KM100 Group (STC, Knoah Mari, Red Goose, and PETC) to replace separate spreadsheets per company.',
+                'All 4 KPI totals update automatically as you switch companies or manage records.',
             ],
         ],
         [
