@@ -159,25 +159,21 @@
         @endphp
 
         {{-- Station command bar: live clock + station controls --}}
-        <div class="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 text-white shadow-sm">
-            <div class="pointer-events-none absolute inset-0 bg-linear-to-br from-zinc-900 via-zinc-900 to-zinc-800"></div>
-            <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-orange-400/70 to-transparent"></div>
-
-            <div class="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="relative overflow-hidden rounded-2xl border border-zinc-200 border-t-2 border-t-primary-600 bg-white shadow-xs dark:border-zinc-800 dark:border-t-primary-500 dark:bg-zinc-900">
+            <div class="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex min-w-0 items-center gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-orange-400">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600 dark:border-primary-500/30 dark:bg-primary-500/15 dark:text-primary-400">
                         <x-heroicon-o-qr-code class="h-6 w-6" aria-hidden="true" />
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400" x-text="dateLabel || '{{ now()->format('l, M d, Y') }}'"></p>
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                                Station ready
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400" x-text="dateLabel || '{{ now()->format('l, M d, Y') }}'"></p>
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Station Ready
                             </span>
                         </div>
-                        <p class="mt-0.5 font-mono text-3xl font-bold leading-tight tracking-tight tabular-nums text-white sm:text-4xl" x-text="clock || '{{ now()->format('h:i:s A') }}'"></p>
+                        <p class="mt-0.5 font-mono text-2xl font-bold leading-tight tracking-tight tabular-nums text-zinc-900 sm:text-3xl dark:text-white" x-text="clock || '{{ now()->format('h:i:s A') }}'"></p>
                     </div>
                 </div>
 
@@ -186,7 +182,7 @@
                         type="button"
                         wire:click="toggleSound"
                         aria-pressed="{{ $soundEnabled ? 'true' : 'false' }}"
-                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $soundEnabled ? 'border-orange-400/30 bg-orange-400/10 text-orange-200 hover:bg-orange-400/15' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10' }}"
+                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $soundEnabled ? 'border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/15 dark:text-primary-300 dark:hover:bg-primary-500/25' : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' }}"
                     >
                         <x-filament::icon
                             :icon="$soundEnabled ? 'heroicon-o-speaker-wave' : 'heroicon-o-speaker-x-mark'"
@@ -200,7 +196,7 @@
                             type="button"
                             wire:click="toggleKioskMode"
                             aria-pressed="{{ $kioskMode ? 'true' : 'false' }}"
-                            class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-white/20 bg-white text-zinc-900 hover:bg-zinc-200' : 'border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10' }}"
+                            class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700' }}"
                         >
                             <x-filament::icon icon="heroicon-o-computer-desktop" class="h-4 w-4" />
                             <span>{{ $kioskMode ? 'Exit Kiosk' : 'Kiosk Mode' }}</span>
@@ -211,7 +207,7 @@
                         type="button"
                         @click="toggleFullscreen()"
                         :aria-pressed="isFullscreen"
-                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
+                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                     >
                         <x-filament::icon icon="heroicon-o-arrows-pointing-out" class="h-4 w-4" />
                         <span x-text="isFullscreen ? 'Exit Full Screen' : 'Full Screen'"></span>
@@ -267,7 +263,7 @@
             <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm lg:col-span-8 dark:border-zinc-800 dark:bg-zinc-900">
                 <div class="flex flex-wrap items-start justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
                     <div class="flex min-w-0 items-start gap-3">
-                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-xs">
                             <x-heroicon-o-qr-code class="h-5 w-5" aria-hidden="true" />
                         </div>
                         <div class="min-w-0">
@@ -292,10 +288,10 @@
                     <form
                         wire:submit.prevent="processScan"
                         x-on:submit="$nextTick(() => focusInput())"
-                        class="flex flex-col gap-3"
+                        class="flex flex-col gap-3 sm:flex-row sm:items-stretch"
                     >
                         <label for="qr-scan-input" class="sr-only">Scan QR badge or type Employee ID</label>
-                        <div class="relative">
+                        <div class="relative min-w-0 flex-1">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400 dark:text-zinc-500">
                                 <x-heroicon-o-qr-code class="h-5 w-5" aria-hidden="true" />
                             </span>
@@ -307,29 +303,29 @@
                                 placeholder="Scan QR badge or type Employee ID (e.g. STC-2026-0001)..."
                                 autocomplete="off"
                                 autofocus
-                                class="w-full min-w-0 rounded-xl border border-zinc-300 bg-zinc-50 pl-11 pr-4 sm:pr-16 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-mono text-zinc-900 shadow-sm placeholder-zinc-500 focus:border-zinc-900 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-zinc-300 dark:focus-visible:outline-zinc-100"
+                                class="w-full min-w-0 rounded-xl border border-zinc-300 bg-zinc-50 pl-11 pr-4 sm:pr-16 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-mono text-zinc-900 shadow-xs placeholder-zinc-500 focus:border-primary-600 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-primary-400 dark:focus-visible:outline-primary-400"
                             />
                             <span class="pointer-events-none absolute inset-y-0 right-3 hidden items-center sm:flex">
-                                <kbd class="rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">Enter</kbd>
+                                <kbd class="rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-600 shadow-2xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">Enter</kbd>
                             </span>
                         </div>
 
                         <button
                             type="submit"
-                            class="km-touch-target km-focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-semibold text-white shadow-sm transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            class="km-touch-target km-focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-semibold text-white shadow-xs transition hover:bg-primary-500 active:scale-[0.99]"
                         >
                             <x-heroicon-o-check-circle class="h-5 w-5" aria-hidden="true" />
                             Record Scan
                         </button>
                     </form>
 
-                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div class="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                         <span class="inline-flex items-center gap-1.5">
-                            <x-heroicon-o-bolt class="h-3.5 w-3.5 text-orange-500" aria-hidden="true" />
+                            <x-heroicon-o-bolt class="h-3.5 w-3.5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
                             Auto-submits with USB / Bluetooth QR scanners
                         </span>
                         <span class="inline-flex items-center gap-1.5">
-                            <x-heroicon-o-clock class="h-3.5 w-3.5 text-orange-500" aria-hidden="true" />
+                            <x-heroicon-o-clock class="h-3.5 w-3.5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
                             First scan records Time-In, next scan records Time-Out
                         </span>
                     </div>
@@ -456,8 +452,7 @@
 
                     <div
                         x-show="!cameraActive"
-                        class="mx-auto flex w-full max-w-sm flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/80 px-6 py-8 text-center dark:border-zinc-700 dark:bg-zinc-800/40"
-                        style="aspect-ratio: 4 / 3;"
+                        class="mx-auto flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/80 px-5 py-6 text-center dark:border-zinc-700 dark:bg-zinc-800/40"
                     >
                         <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-400 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500">
                             <x-heroicon-o-camera class="h-6 w-6" aria-hidden="true" />
