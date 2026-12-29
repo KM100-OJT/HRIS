@@ -432,33 +432,33 @@
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const cardEl = this.$refs.card;
-                const cardW = Math.min(380, vw - 24);
-                const cardH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
+                const defaultW = Math.min(380, vw - 24);
+                const estH = cardEl ? Math.min(cardEl.offsetHeight || 380, vh - 24) : 380;
                 const margin = 16;
                 const rects = this.spotlightRects;
 
-                const clamp = (c) => ({
-                    top: Math.max(12, Math.min(c.top, vh - cardH - 12)),
-                    left: Math.max(12, Math.min(c.left, vw - cardW - 12)),
+                const clamp = (c, w, h) => ({
+                    top: Math.max(12, Math.min(c.top, vh - h - 12)),
+                    left: Math.max(8, Math.min(c.left, vw - w - 12)),
                 });
 
-                const overlapArea = (c) => rects.reduce((sum, r) => {
-                    const ix = Math.max(0, Math.min(c.left + cardW, r.left + r.width) - Math.max(c.left, r.left));
-                    const iy = Math.max(0, Math.min(c.top + cardH, r.top + r.height) - Math.max(c.top, r.top));
+                const overlapArea = (c, w, h) => rects.reduce((sum, r) => {
+                    const ix = Math.max(0, Math.min(c.left + w, r.left + r.width) - Math.max(c.left, r.left));
+                    const iy = Math.max(0, Math.min(c.top + h, r.top + r.height) - Math.max(c.top, r.top));
                     return sum + ix * iy;
                 }, 0);
 
-                const candidates = [];
                 if (this.lastPos) {
-                    const clampedLast = clamp(this.lastPos);
-                    if (overlapArea(clampedLast) === 0) {
+                    const clampedLast = clamp(this.lastPos, defaultW, estH);
+                    if (overlapArea(clampedLast, defaultW, estH) === 0) {
                         this.lastPos = clampedLast;
-                        this.popoverStyle = `top: ${clampedLast.top}px; left: ${clampedLast.left}px; width: ${cardW}px;`;
+                        this.popoverStyle = `top: ${clampedLast.top}px; left: ${clampedLast.left}px; width: ${defaultW}px;`;
                         this.positioned = true;
                         return;
                     }
                 }
 
+                const candidates = [];
                 const sidebarRect = rects.find((r) => r.left < vw * 0.22);
                 if (sidebarRect) {
                     candidates.push({
@@ -474,25 +474,24 @@
                     const maxBottom = Math.max(...rects.map((r) => r.top + r.height));
 
                     candidates.push({ top: minTop, left: maxRight + margin });
-                    candidates.push({ top: minTop, left: minLeft - cardW - margin });
-                    candidates.push({ top: maxBottom + margin, left: vw - cardW - margin });
+                    candidates.push({ top: minTop, left: minLeft - defaultW - margin });
+                    candidates.push({ top: maxBottom + margin, left: vw - defaultW - margin });
                     candidates.push({ top: maxBottom + margin, left: minLeft });
-                    candidates.push({ top: minTop - cardH - margin, left: vw - cardW - margin });
+                    candidates.push({ top: minTop - estH - margin, left: vw - defaultW - margin });
                 }
 
-                candidates.push({ top: vh - cardH - margin, left: vw - cardW - margin });
-                candidates.push({ top: 84, left: vw - cardW - margin });
-                candidates.push({ top: vh - cardH - margin, left: 12 });
+                candidates.push({ top: vh - estH - margin, left: vw - defaultW - margin });
+                candidates.push({ top: 84, left: vw - defaultW - margin });
+                candidates.push({ top: vh - estH - margin, left: 12 });
                 candidates.push({ top: 84, left: 12 });
-                candidates.push({ top: vh - cardH - margin, left: Math.min(vw - cardW - margin, 300) });
-                candidates.push({ top: 84, left: Math.min(vw - cardW - margin, 300) });
 
-                let chosen = clamp(candidates[0]);
-                let bestArea = overlapArea(chosen);
+                let chosenW = defaultW;
+                let chosen = clamp(candidates[0], defaultW, estH);
+                let bestArea = overlapArea(chosen, defaultW, estH);
 
                 for (const raw of candidates) {
-                    const c = clamp(raw);
-                    const area = overlapArea(c);
+                    const c = clamp(raw, defaultW, estH);
+                    const area = overlapArea(c, defaultW, estH);
                     if (area === 0) {
                         chosen = c;
                         bestArea = 0;
@@ -504,8 +503,33 @@
                     }
                 }
 
+                // If wide main content leaves no zero-overlap spot at 380px, fit cleanly inside the sidebar gutter
+                if (bestArea > 0) {
+                    const mainRects = rects.filter((r) => r.left >= 240);
+                    const minMainLeft = mainRects.length > 0 ? Math.min(...mainRects.map((r) => r.left)) : 0;
+                    if (minMainLeft >= 260) {
+                        const fitW = Math.max(244, Math.min(360, minMainLeft - 18));
+                        const fitH = Math.min(estH + 60, vh - 24);
+                        const sidebarSpots = [
+                            { top: 12, left: 8 },
+                            { top: vh - fitH - 12, left: 8 },
+                            { top: 76, left: 8 },
+                        ];
+                        for (const raw of sidebarSpots) {
+                            const c = clamp(raw, fitW, fitH);
+                            const area = overlapArea(c, fitW, fitH);
+                            if (area < bestArea) {
+                                chosen = c;
+                                chosenW = fitW;
+                                bestArea = area;
+                                if (area === 0) break;
+                            }
+                        }
+                    }
+                }
+
                 this.lastPos = { top: chosen.top, left: chosen.left };
-                this.popoverStyle = `top: ${chosen.top}px; left: ${chosen.left}px; width: ${cardW}px;`;
+                this.popoverStyle = `top: ${chosen.top}px; left: ${chosen.left}px; width: ${chosenW}px;`;
                 this.positioned = true;
             }
         }"
@@ -543,7 +567,7 @@
         <div
             x-ref="card"
             x-show="!minimized"
-            class="pointer-events-auto fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-gray-900"
+            class="pointer-events-auto fixed z-10 flex max-h-[calc(100vh-24px)] flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-gray-900"
             :class="positioned ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-95 pointer-events-none'"
             :style="popoverStyle"
         >
